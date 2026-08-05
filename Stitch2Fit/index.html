@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stitch to Fit — Accounts Ver 9</title>
+
+<!-- ===== Web / PWA metadata (added for web deployment) ===== -->
+<meta name="description" content="Stitch to Fit — Accounts & Expenditure System">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STF Accounts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- ========================================================= -->
+
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=IBM+Plex+Mono:wght@300;400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --brand-red: #cc1a1a;
+  --brand-blue: #1a1a8c;
+  --ink: #1a1a2e;
+  --ink2: #2d2d44;
+  --paper: #f5f0e8;
+  --paper2: #ede8dc;
+  --paper3: #e2dcd0;
+  --gold: #c9a84c;
+  --gold2: #e8c97a;
+  --green: #2e7d50;
+  --green2: #3da066;
+  --red: #b03030;
+  --red2: #d44040;
+  --blue: #1a4a7a;
+  --blue2: #2060a0;
+  --border: #c4b99a;
+  --shadow: rgba(26,26,46,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.app-header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  border-bottom: 4px solid var(--brand-red);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px var(--shadow);
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-logo-img { height: 54px; width: auto; border-radius: 6px; }
+.header-title { font-family: 'Libre Baskerville', serif; font-size: 17px; line-height: 1.2; color: white; }
+.header-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--gold2); letter-spacing: 0.15em; text-transform: uppercase; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+/* BUTTONS */
+.btn { padding: 8px 16px; border: none; border-radius: 6px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-gold:hover { background: var(--gold2); }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--paper); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { background: var(--green2); }
+.btn-red { background: var(--brand-red); color: white; }
+.btn-red:hover { background: #aa1010; }
+.btn-blue { background: var(--blue); color: white; }
+.btn-blue:hover { background: var(--blue2); }
+.btn-purple { background: #6a1aaa; color: white; }
+.btn-purple:hover { background: #8030cc; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 4px; }
+
+/* NAV TABS */
+.nav-tabs { background: var(--ink2); display: flex; padding: 0 24px; gap: 2px; border-bottom: 2px solid var(--border); overflow-x: auto; }
+.nav-tab { padding: 12px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #aaa; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; }
+.nav-tab:hover { color: var(--gold2); }
+.nav-tab.active { color: var(--gold); border-bottom-color: var(--brand-red); }
+
+/* MAIN */
+.main { padding: 24px 28px; max-width: 1440px; margin: 0 auto; }
+
+/* SUMMARY CARDS */
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.summary-card { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: 0 2px 8px var(--shadow); position: relative; overflow: hidden; }
+.summary-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.summary-card.card-green::before { background: var(--green); }
+.summary-card.card-red::before { background: var(--brand-red); }
+.summary-card.card-blue::before { background: var(--brand-blue); }
+.summary-card.card-gold::before { background: var(--gold); }
+.card-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #888; margin-bottom: 6px; }
+.card-value { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -0.5px; }
+.card-sub { font-size: 11px; color: #999; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+.card-icon { position: absolute; right: 14px; top: 16px; font-size: 26px; opacity: 0.12; }
+
+/* SECTION */
+.section { background: white; border: 1.5px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px var(--shadow); margin-bottom: 22px; overflow: hidden; }
+.section-header { background: var(--paper2); border-bottom: 1.5px solid var(--border); padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.section-title { font-family: 'Libre Baskerville', serif; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+.section-title span { font-size: 17px; }
+.section-body { padding: 18px; }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.span2 { grid-column: span 2; }
+label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #666; font-weight: 400; }
+input, select, textarea { padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 6px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--ink); background: var(--paper); transition: border-color 0.15s; outline: none; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand-blue); background: white; }
+select { cursor: pointer; }
+.form-actions { display: flex; gap: 10px; padding-top: 4px; flex-wrap: wrap; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.report-table-wrap table { table-layout: fixed; }
+.report-table-wrap th, .report-table-wrap td { word-break: break-word; }
+thead th { background: var(--ink); color: var(--gold2); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 11px; text-align: left; font-weight: 400; white-space: nowrap; }
+tbody tr { border-bottom: 1px solid var(--paper3); transition: background 0.1s; }
+tbody tr:hover { background: var(--paper); }
+tbody td { padding: 8px 11px; color: var(--ink); vertical-align: middle; }
+td.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+td.amount { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; text-align: right; }
+td.amount.pos { color: var(--green); }
+td.amount.neg { color: var(--brand-red); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.badge-cash { background: #fef3cd; color: #7a5a00; }
+.badge-bank { background: #d4e8ff; color: #00417a; }
+.badge-both { background: #e8d4ff; color: #5a0080; }
+
+/* FILTER BAR */
+.filter-bar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-bar .form-group { min-width: 130px; }
+
+/* INNER TABS */
+.inner-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+.inner-tab { padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; color: #888; transition: all 0.15s; }
+.inner-tab:hover { color: var(--ink); }
+.inner-tab.active { color: var(--brand-blue); border-bottom-color: var(--brand-red); }
+
+/* REPORT */
+.report-section { display: none; }
+.report-section.active { display: block; }
+.report-table-wrap { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 8px; }
+.report-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.report-title { font-family: 'Libre Baskerville', serif; font-size: 16px; color: var(--ink); }
+.totals-row td { font-weight: 600; font-family: 'IBM Plex Mono', monospace; background: var(--paper2) !important; border-top: 2px solid var(--border); }
+
+/* CHARTS */
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 22px; }
+.chart-card { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px var(--shadow); overflow: hidden; }
+.chart-title { font-family: 'Libre Baskerville', serif; font-size: 14px; color: var(--ink); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.chart-wrap { position: relative; height: 220px; width: 100%; overflow: hidden; }
+.chart-wrap canvas { max-width: 100% !important; }
+
+/* COMPACT SEARCH / FILTER BAR */
+.compact-search-panel{display:grid;grid-template-columns:1.25fr 1fr 118px 118px 118px auto auto;gap:6px;align-items:end;padding:8px 12px;background:var(--paper2);border-bottom:1.5px solid var(--border)}
+.compact-search-panel.exp{grid-template-columns:1.1fr 1fr 118px 118px 118px 140px auto auto}
+.compact-search-panel .mini-field{display:flex;flex-direction:column;gap:2px;min-width:0}
+.compact-search-panel label{font-size:8.5px;letter-spacing:.06em;white-space:nowrap}
+.compact-search-panel input,.compact-search-panel select{height:28px;padding:4px 7px;font-size:11.5px;border-radius:5px;background:var(--paper)}
+.compact-search-panel .btn{height:28px;padding:4px 9px;font-size:11px;white-space:nowrap;align-self:end}
+@media(max-width:900px){.compact-search-panel,.compact-search-panel.exp{grid-template-columns:repeat(2,minmax(0,1fr))}.compact-search-panel .btn{width:100%;justify-content:center}}
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,20,0.6); z-index: 500; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 12px; border: 2px solid var(--border); width: 90%; max-width: 680px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal-header { background: var(--ink); color: var(--paper); padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px 10px 0 0; border-bottom: 3px solid var(--brand-red); }
+.modal-title { font-family: 'Libre Baskerville', serif; font-size: 16px; color: var(--gold2); }
+.modal-close { background: none; border: none; color: #aaa; font-size: 22px; cursor: pointer; line-height: 1; padding: 0 4px; }
+.modal-close:hover { color: white; }
+.modal-body { padding: 22px; }
+
+/* NOTIFY */
+.notify { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: var(--gold2); font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 12px 20px; border-radius: 8px; border-left: 4px solid var(--brand-red); opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 9999; pointer-events: none; }
+.notify.show { opacity: 1; transform: translateY(0); }
+
+/* PAGE */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 36px; color: #aaa; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+.empty-state .icon { font-size: 34px; margin-bottom: 10px; opacity: 0.5; }
+
+.divider { border: none; border-top: 1.5px solid var(--border); margin: 14px 0; }
+
+
+/* PAYMENT RECEIPT PRINT (3 copies on A4 landscape, black & white) */
+.receipt-print-page { display:none; }
+@media print {
+  body.printing-payment-receipt > *:not(.receipt-print-page) { display:none !important; }
+  body.printing-payment-receipt .receipt-print-page { display:block !important; }
+  body.printing-payment-receipt { background:#fff !important; color:#000 !important; }
+}
+
+/* ===== PRINT / PDF STYLES ===== */
+@media print {
+  .app-header .header-actions,
+  .nav-tabs,
+  .btn,
+  .filter-bar,
+  .form-actions,
+  .no-print {
+    display: none !important;
+  }
+  body { background: white !important; }
+  .app-header { display: none !important; }
+  .header-title { color: #1a1a2e !important; }
+  .header-sub { color: #cc1a1a !important; }
+  .print-header { display: flex !important; }
+  .main { max-width: none !important; padding: 0 !important; }
+  .section { box-shadow: none; border: 1px solid #ccc; }
+  .section-header { background: #f0f0f0 !important; }
+  thead th { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700 !important; }
+  .chart-wrap { height: 200px !important; overflow: hidden !important; }
+  .chart-wrap canvas, .chart-wrap img { max-width: 100% !important; max-height: 100% !important; }
+  .print-chart-image { display: block !important; object-fit: contain !important; }
+  .page { display: block !important; }
+  .page:not(.active) { display: none !important; }
+  .report-section { display: none !important; }
+  .report-section.active { display: block !important; }
+  .inner-tabs { display: none !important; }
+  .section, .chart-card, .report-block, .print-report-header { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .report-table-wrap { overflow: visible !important; border: 1px solid #bdbdbd !important; border-radius: 0 !important; page-break-inside: auto !important; break-inside: auto !important; }
+  table { width: 100% !important; table-layout: fixed !important; page-break-inside: auto !important; break-inside: auto !important; }
+  tr, td, th { page-break-inside: avoid !important; break-inside: avoid !important; }
+  th, td {
+    padding: 6px 7px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    vertical-align: top !important;
+    word-break: break-word !important;
+    border: 1px solid #d6d6d6 !important;
+  }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  .totals-row { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .summary-grid, .charts-grid { gap: 10px !important; }
+  .chart-card { padding: 10px !important; }
+  .chart-title { font-size: 12px !important; margin-bottom: 8px !important; }
+  .monthly-report-month {
+    font-family: 'Libre Baskerville', serif !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    margin-bottom: 12px !important;
+    color: #1a1a2e !important;
+  }
+  .monthly-detail-table th:nth-child(1), .monthly-detail-table td:nth-child(1) { width: 10% !important; }
+  .monthly-detail-table th:nth-child(2), .monthly-detail-table td:nth-child(2) { width: 10% !important; }
+  .monthly-detail-table th:nth-child(3), .monthly-detail-table td:nth-child(3) { width: 14% !important; }
+  .monthly-detail-table th:nth-child(4), .monthly-detail-table td:nth-child(4) { width: 14% !important; }
+  .monthly-detail-table th:nth-child(5), .monthly-detail-table td:nth-child(5) { width: 11% !important; }
+  .monthly-detail-table th:nth-child(6), .monthly-detail-table td:nth-child(6) { width: 11% !important; }
+  .monthly-detail-table th:nth-child(7), .monthly-detail-table td:nth-child(7) { width: 12% !important; }
+  .monthly-detail-table th:nth-child(8), .monthly-detail-table td:nth-child(8) { width: 8% !important; }
+  .monthly-detail-table th:nth-child(9), .monthly-detail-table td:nth-child(9) { width: 10% !important; }
+  .monthly-detail-table-wrap { page-break-inside: auto !important; break-inside: auto !important; }
+  .monthly-detail-table-wrap table { width: 100% !important; }
+  @page { margin: 10mm; size: A4 landscape; }
+  @page :first { margin: 12mm; size: A4 portrait; }
+  .report-section.active .charts-grid { page-break-after: always !important; break-after: page !important; }
+  .report-section.active .charts-grid + div,
+  .report-section.active .charts-grid + .report-block { page-break-before: always !important; break-before: page !important; }
+  .report-section.active .report-table-wrap,
+  .report-section.active table { width: 100% !important; max-width: 100% !important; }
+  .report-section.active .report-table-wrap table { table-layout: fixed !important; }
+  .report-section.active th, .report-section.active td { font-size: 10.5px !important; padding: 5px 6px !important; }
+  .report-section.active th:last-child, .report-section.active td:last-child { padding-right: 6px !important; }
+}
+
+/* Print report header */
+.print-report-header {
+  display: none;
+}
+@media print {
+  .print-report-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid #cc1a1a;
+    page-break-inside: avoid;
+  }
+  .print-report-header img, .print-report-header .prt-logo-img { height: 48px; width: auto; max-width: 240px; }
+  .print-report-header .prt-title { font-family: 'Libre Baskerville', serif; font-size: 20px; font-weight: 700; color: #cc1a1a; }
+  .print-report-header .prt-sub { font-size: 13px; color: #555; }
+  .print-report-header .prt-meta { font-size: 11px; color: #888; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+}
+
+@media (max-width: 700px) {
+  .main { padding: 12px; }
+  .app-header { padding: 0 12px; height: 60px; }
+  .header-logo-img { height: 42px; }
+  .nav-tabs { padding: 0 8px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.span2 { grid-column: span 1; }
+  .header-sub { display: none; }
+  .charts-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ===== VER 9 PRINT REFINEMENTS ===== */
+@media print {
+  @page { size: A4 landscape; margin: 8mm 8mm 9mm 8mm; }
+  @page :first { size: A4 landscape; margin: 8mm 8mm 9mm 8mm; }
+  body { font-family: Arial, sans-serif !important; font-size: 11px !important; }
+  .print-report-header { margin-bottom: 8px !important; padding-bottom: 7px !important; }
+  .print-report-header img, .print-report-header .prt-logo-img { height: 34px !important; max-width: 170px !important; }
+  .print-report-header .prt-title { font-size: 17px !important; }
+  .print-report-header .prt-sub { font-size: 11px !important; }
+  .print-report-header .prt-meta { font-size: 9.5px !important; }
+  .monthly-report-month { font-size: 16px !important; margin-bottom: 6px !important; }
+  .section, .chart-card, .report-block, .report-table-wrap { margin-bottom: 8px !important; }
+  .report-block { break-inside: auto !important; page-break-inside: auto !important; }
+  .charts-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px !important; margin-bottom: 8px !important; page-break-after: auto !important; break-after: auto !important; }
+  .chart-card { padding: 7px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+  .chart-wrap { height: 130px !important; }
+  .report-section.active .charts-grid { page-break-after: auto !important; break-after: auto !important; }
+  .report-section.active .charts-grid + div,
+  .report-section.active .charts-grid + .report-block { page-break-before: auto !important; break-before: auto !important; }
+  .summary-grid, .charts-grid, [style*="display:flex"] { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .report-table-wrap { width:100% !important; max-width:100% !important; overflow:visible !important; break-inside:auto !important; page-break-inside:auto !important; }
+  table { width:100% !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+  thead { display: table-header-group !important; }
+  tfoot { display: table-row-group !important; }
+  tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  th, td { font-size: 10.5px !important; padding: 4px 4px !important; line-height: 1.18 !important; overflow-wrap: anywhere !important; word-break: normal !important; hyphens: auto !important; }
+  td.amount, .amount, td.num { text-align:right !important; white-space:nowrap !important; font-size: 10px !important; }
+  .detail-report-table th:nth-child(1), .detail-report-table td:nth-child(1) { width: 8.5% !important; }
+  .detail-report-table th:nth-child(2), .detail-report-table td:nth-child(2) { width: 8.5% !important; }
+  .detail-report-table th:nth-child(3), .detail-report-table td:nth-child(3) { width: 14% !important; }
+  .detail-report-table th:nth-child(4), .detail-report-table td:nth-child(4) { width: 19% !important; }
+  .detail-report-table th:nth-child(5), .detail-report-table td:nth-child(5) { width: 10% !important; }
+  .detail-report-table th:nth-child(6), .detail-report-table td:nth-child(6) { width: 10% !important; }
+  .detail-report-table th:nth-child(7), .detail-report-table td:nth-child(7) { width: 10% !important; }
+  .detail-report-table th:nth-child(8), .detail-report-table td:nth-child(8) { width: 9% !important; }
+  .detail-report-table th:nth-child(9), .detail-report-table td:nth-child(9) { width: 11% !important; }
+  .monthly-detail-table th, .monthly-detail-table td { vertical-align: top !important; }
+  .totals-row { break-inside: avoid !important; page-break-inside: avoid !important; }
+
+  /* Date Range print uses the same landscape/detail table format as Monthly Report */
+  body.range-landscape .detail-report-table th, body.range-landscape .detail-report-table td { vertical-align: top !important; }
+  .action-cell { display:none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDIwLjEuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCAxMTQ4LjkgMjU1IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMTQ4LjkgMjU1OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+CjxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+Cgkuc3Qwe2Rpc3BsYXk6bm9uZTt9Cgkuc3Qxe2Rpc3BsYXk6aW5saW5lO30KCS5zdDJ7ZmlsbDojNTc2NDg0O30KCS5zdDN7ZmlsbDojN0Q4REI3O30KCS5zdDR7ZGlzcGxheTppbmxpbmU7ZmlsbDojMjAyQTQ3O30KCS5zdDV7ZmlsbDojMjAyQTQ3O30KCS5zdDZ7ZGlzcGxheTppbmxpbmU7ZmlsbDojODM4OTlCO30KCS5zdDd7ZmlsbDojNEE1MDVFO30KCS5zdDh7ZmlsbDojNDA3QUJDO30KCS5zdDl7ZmlsbDojRDA1NDlFO30KCS5zdDEwe2Rpc3BsYXk6bm9uZTtmaWxsOiMyMDJBNDc7ZW5hYmxlLWJhY2tncm91bmQ6bmV3ICAgIDt9Cgkuc3QxMXtmb250LWZhbWlseTonTGF0by1SZWd1bGFyJzt9Cgkuc3QxMntmb250LXNpemU6NjEuMTExN3B4O30KCS5zdDEze2xldHRlci1zcGFjaW5nOjEyO30KPC9zdHlsZT4KPGcgY2xhc3M9InN0MCI+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNLTEwMDkuMi0xMDAuNmMtMTkuOSwwLTM2LjEsMTYuMi0zNi4xLDM2LjFzMTYuMiwzNi4xLDM2LjEsMzYuMWMxOS45LDAsMzYuMS0xNi4yLDM2LjEtMzYuMQoJCQlTLTk4OS4yLTEwMC42LTEwMDkuMi0xMDAuNnogTS0xMDA5LjItMzQuNGMtMTYuNiwwLTMwLjEtMTMuNS0zMC4xLTMwLjFzMTMuNS0zMC4xLDMwLjEtMzAuMWMxNi42LDAsMzAuMSwxMy41LDMwLjEsMzAuMQoJCQlDLTk3OS00Ny45LTk5Mi41LTM0LjQtMTAwOS4yLTM0LjR6Ii8+CgkJPGc+CgkJCTxnPgoJCQkJPHBhdGggY2xhc3M9InN0MiIgZD0iTS0xMDA2LjUtNTYuMmMwLDEuNy0xLjQsMy0zLDNsMCwwYy0xLjcsMC0zLDMuMy0zLDEuNnYtMzIuN2MwLTEuNywxLjQtMywzLTNsMCwwYzEuNywwLDMsMS40LDMsM1YtNTYuMnoiCgkJCQkJLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAwNC44LTU4LjVjLTQuMywwLTcuOCwzLjUtNy44LDcuOHMzLjUsNy44LDcuOCw3LjhzNy44LTMuNSw3LjgtNy44Qy05OTctNTUtMTAwMC41LTU4LjUtMTAwNC44LTU4LjV6CgkJCQkJIE0tMTAwNC44LTQ3LjdjLTEuNywwLTMtMS4zLTMtM3MxLjMtMywzLTNzMywxLjMsMywzQy0xMDAxLjgtNDkuMS0xMDAzLjItNDcuNy0xMDA0LjgtNDcuN3oiLz4KCQkJPC9nPgoJCQk8Zz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAxOC40LTY4Yy0xLjcsMC0zLDEuNC0zLDNsMCwwYzAsMS43LTMuMywzLTEuNiwzaDMyLjdjMS43LDAsMy0xLjQsMy0zbDAsMGMwLTEuNy0xLjQtMy0zLTNILTEwMTguNHoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAyMy44LTc3LjVjLTQuMywwLTcuOCwzLjUtNy44LDcuOHMzLjUsNy44LDcuOCw3LjhjNC4zLDAsNy44LTMuNSw3LjgtNy44CgkJCQkJQy0xMDE2LjEtNzQtMTAxOS41LTc3LjUtMTAyMy44LTc3LjV6IE0tMTAyMy44LTcyLjdjMS43LDAsMywxLjMsMywzcy0xLjMsMy0zLDNjLTEuNywwLTMtMS4zLTMtMwoJCQkJCUMtMTAyNi44LTcxLjQtMTAyNS41LTcyLjctMTAyMy44LTcyLjd6Ii8+CgkJCTwvZz4KCQk8L2c+Cgk8L2c+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3QzIiBkPSJNLTU3NC45LTY3LjljLTYuMSwwLTExLDQuOS0xMSwxMWwwLDBjMCw2LjEtMTIsMTEtNS45LDExaDExNy45YzYuMSwwLDExLTQuOSwxMS0xMWwwLDBjMC02LjEtNC45LTExLTExLTExCgkJCUgtNTc0Ljl6Ii8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0iTS01OTQuNS0xMDIuMWMtMTUuNSwwLTI4LjEsMTIuNi0yOC4xLDI4LjFzMTIuNiwyOC4xLDI4LjEsMjguMXMyOC4xLTEyLjYsMjguMS0yOC4xCgkJCUMtNTY2LjQtODkuNi01NzktMTAyLjEtNTk0LjUtMTAyLjF6IE0tNTk0LjUtODQuOWM2LDAsMTAuOCw0LjksMTAuOCwxMC44YzAsNi00LjksMTAuOC0xMC44LDEwLjhjLTYsMC0xMC44LTQuOS0xMC44LTEwLjgKCQkJQy02MDUuNC04MC02MDAuNS04NC45LTU5NC41LTg0Ljl6Ii8+Cgk8L2c+Cgk8cGF0aCBjbGFzcz0ic3Q0IiBkPSJNLTUyNS0yOC42Yy04LjksMC0xNi4xLDcuMi0xNi4xLDE2LjFzNy4yLDE2LjEsMTYuMSwxNi4xYzguOSwwLDE2LjEtNy4yLDE2LjEtMTYuMQoJCUMtNTA5LTIxLjQtNTE2LjItMjguNi01MjUtMjguNnogTS01MjUtMS43Yy02LDAtMTAuOC00LjktMTAuOC0xMC44YzAtNiw0LjktMTAuOCwxMC44LTEwLjhjNiwwLDEwLjgsNC45LDEwLjgsMTAuOAoJCUMtNTE0LjItNi42LTUxOS4xLTEuNy01MjUtMS43eiIvPgoJPGcgY2xhc3M9InN0MSI+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDIwLjUtNjQuOWgzMXYxLjNoLTE0LjFoLTIuNmgtMS4zaC0yLjZoLTE0LjF2LTAuN0MtMTAyMi44LTY0LjMtMTAyMS41LTY0LjUtMTAyMC41LTY0Ljl6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDE4LTY3LjZoMjguNXYxLjNoLTI5LjdDLTEwMTguNi02Ni42LTEwMTguMi02Ny4xLTEwMTgtNjcuNnoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTEwMTYuNS03MS40YzAsMi0wLjcsMy44LTIsNS4yaC0yYzEuNi0xLjIsMi42LTMuMSwyLjYtNS4yYzAtMy42LTIuOS02LjUtNi41LTYuNWMtMy42LDAtNi41LDIuOS02LjUsNi41CgkJCXMyLjksNi41LDYuNSw2LjVsMCwwaDQuNGMtMS4zLDAuOS0yLjgsMS4zLTQuNCwxLjNjLTQuMywwLTcuOS0zLjUtNy45LTcuOWMwLTQuMywzLjUtNy45LDcuOS03LjkKCQkJQy0xMDIwLTc5LjMtMTAxNi41LTc1LjgtMTAxNi41LTcxLjR6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDI0LjQtNzYuNmMtMi44LDAtNS4xLDIuMy01LjEsNS4xYzAsMi44LDIuMyw1LjEsNS4xLDUuMWMyLjgsMCw1LjEtMi4zLDUuMS01LjEKCQkJQy0xMDE5LjItNzQuMy0xMDIxLjUtNzYuNi0xMDI0LjQtNzYuNnogTS0xMDI0LjQtNzUuMmMyLjEsMCwzLjgsMS43LDMuOCwzLjhjMCwyLjEtMS43LDMuOC0zLjgsMy44Yy0yLjEsMC0zLjgtMS43LTMuOC0zLjgKCQkJQy0xMDI4LjItNzMuNS0xMDI2LjUtNzUuMi0xMDI0LjQtNzUuMnoiLz4KCTwvZz4KCTxwYXRoIGNsYXNzPSJzdDYiIGQ9Ik0tMTAwNS02Mi4zYy01LjEsMC05LjIsNC4xLTkuMiw5LjJzNC4xLDkuMiw5LjIsOS4yczkuMi00LjEsOS4yLTkuMkMtOTk1LjgtNTguMi05OTkuOS02Mi4zLTEwMDUtNjIuM3oKCQkgTS0xMDA1LTQ4LjVjLTIuNiwwLTQuNi0yLjEtNC42LTQuNmMwLTIuNiwyLjEtNC42LDQuNi00LjZjMi42LDAsNC42LDIuMSw0LjYsNC42Qy0xMDAwLjMtNTAuNi0xMDAyLjQtNDguNS0xMDA1LTQ4LjV6Ii8+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYxNi4xLTE0Ni42di0zMWgtMS4zdjE0LjF2Mi42djEuM3YyLjZ2MTQuMWgwLjdDLTYxNi43LTE0NC4yLTYxNi41LTE0NS41LTYxNi4xLTE0Ni42eiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjEzLjQtMTQ5LjF2LTI4LjVoLTEuM3YyOS43Qy02MTQuMy0xNDguNS02MTMuOS0xNDguOS02MTMuNC0xNDkuMXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyNS4xLTE1NC41aDMxdjEuM2gtMTQuMWgtMi42aC0xLjNoLTIuNmgtMTQuMXYtMC43Qy02MjcuNC0xNTMuOC02MjYuMS0xNTQuMS02MjUuMS0xNTQuNXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyMi42LTE1Ny4xaDI4LjV2MS4zaC0yOS43Qy02MjMuMi0xNTYuMi02MjIuOC0xNTYuNi02MjIuNi0xNTcuMXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyMS4xLTE2MWMwLDItMC43LDMuOC0yLDUuMmgtMmMxLjYtMS4yLDIuNi0zLjEsMi42LTUuMmMwLTMuNi0yLjktNi41LTYuNS02LjVzLTYuNSwyLjktNi41LDYuNQoJCQlzMi45LDYuNSw2LjUsNi41bDAsMGg0LjRjLTEuMywwLjktMi44LDEuMy00LjQsMS4zYy00LjMsMC03LjktMy41LTcuOS03LjljMC00LjMsMy41LTcuOSw3LjktNy45CgkJCUMtNjI0LjYtMTY4LjktNjIxLjEtMTY1LjMtNjIxLjEtMTYxeiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjE0LjEtMTkyLjFjLTIwLjcsMC0zNy41LDE2LjgtMzcuNSwzNy41czE2LjgsMzcuNSwzNy41LDM3LjVzMzcuNS0xNi44LDM3LjUtMzcuNQoJCQlTLTU5My40LTE5Mi4xLTYxNC4xLTE5Mi4xeiBNLTU3OS0xNTQuNWMwLDE5LjQtMTUuNywzNS0zNSwzNWMtMTkuNCwwLTM1LTE1LjctMzUtMzVjMC0xOS40LDE1LjctMzUsMzUtMzUKCQkJQy01OTQuNy0xODkuNS01NzktMTczLjgtNTc5LTE1NC41eiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjE0LjEtMTg4LjJjLTE4LjYsMC0zMy42LDE1LTMzLjYsMzMuNnMxNSwzMy42LDMzLjYsMzMuNnMzMy42LTE1LDMzLjYtMzMuNlMtNTk1LjYtMTg4LjItNjE0LjEtMTg4LjJ6CgkJCSBNLTU4Mi43LTE1NC41YzAsMTcuMy0xNC4xLDMxLjQtMzEuNCwzMS40Yy0xNy4zLDAtMzEuNC0xNC4xLTMxLjQtMzEuNHMxNC4xLTMxLjQsMzEuNC0zMS40CgkJCUMtNTk2LjctMTg1LjktNTgyLjctMTcxLjgtNTgyLjctMTU0LjV6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS02MDkuNS0xNTEuOWMtMi4zLDAtNC40LDAuOS02LDIuM3YyLjNjMC4zLTAuMywwLjUtMC42LDAuOC0wLjl2MS42YzEuMi0xLjYsMy4xLTIuNiw1LjItMi42CgkJCWMzLjYsMCw2LjUsMi45LDYuNSw2LjVzLTIuOSw2LjUtNi41LDYuNXMtNi41LTIuOS02LjUtNi41bDAsMHYtNC40Yy0wLjUsMC43LTAuOCwxLjUtMS4xLDIuM3YtM2MtMSwxLjUtMS42LDMuMi0xLjYsNS4xCgkJCWMwLDUsNC4xLDkuMSw5LjEsOS4xczkuMS00LjEsOS4xLTkuMUMtNjAwLjQtMTQ3LjgtNjA0LjUtMTUxLjktNjA5LjUtMTUxLjl6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS02MDkuNS0xNDcuOWMtMi44LDAtNS4xLDIuMy01LjEsNS4xYzAsMi44LDIuMyw1LjEsNS4xLDUuMXM1LjEtMi4zLDUuMS01LjEKCQkJQy02MDQuNC0xNDUuNi02MDYuNy0xNDcuOS02MDkuNS0xNDcuOXogTS02MDkuNS0xNDAuMWMtMS40LDAtMi42LTEuMi0yLjYtMi42czEuMi0yLjYsMi42LTIuNmMxLjQsMCwyLjYsMS4yLDIuNiwyLjYKCQkJQy02MDYuOS0xNDEuMy02MDguMS0xNDAuMS02MDkuNS0xNDAuMXoiLz4KCQk8cmVjdCB4PSItNjE4IiB5PSItMTU0LjkiIGNsYXNzPSJzdDciIHdpZHRoPSIyLjYiIGhlaWdodD0iMTkuMSIvPgoJPC9nPgo8L2c+CjxnPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI4Mi4yLDU0LjRjMCwxMC4zLDguMSwxOC40LDE4LjQsMTguNGMxMi4zLDAsMjIuMyw5LjksMjIuMywyMi4ycy0xMCwyMi4zLTIyLjMsMjIuM0gyNzF2Ny42aDI5LjcKCQljMTYuNSwwLDI5LjgtMTMuNCwyOS44LTI5LjhjMC04LTMuMS0xNS41LTguNy0yMS4xYy01LjYtNS42LTEzLjEtOC42LTIxLjEtOC42Yy02LDAtMTAuOS00LjktMTAuOS0xMC45YzAtNi4xLDQuOS0xMSwxMS0xMWgyOS43CgkJVjM2aC0yOS43QzI5MC42LDM1LjgsMjgyLjIsNDQuMSwyODIuMiw1NC40eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI3MSw1NC40YzAsOCwzLjEsMTUuNSw4LjcsMjEuMWM1LjYsNS42LDEzLjEsOC42LDIxLjEsOC42YzYsMC4xLDEwLjksNSwxMC45LDEwLjljMCw2LjEtNC45LDExLTExLDExSDI3MQoJCXY3LjVoMjkuN2MxMC4yLDAsMTguNi04LjMsMTguNi0xOC42YzAtMTAtOC4zLTE4LjMtMTguNC0xOC40aC0wLjFjLTEyLjMsMC0yMi4zLTkuOS0yMi4zLTIyLjJzMTAtMjIuMywyMi4zLTIyLjNoMjkuN3YtNy41aC0yOS43CgkJQzI4NC4zLDI0LjUsMjcxLDM3LjksMjcxLDU0LjR6Ii8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjMzNi43LDQzLjMgMzY4LjEsNDMuMyAzNjguMSwxMjQuOCAzNzUuNiwxMjQuOCAzNzUuNiw0My4zIDM3OS4zLDQzLjMgMzc5LjMsMTI0LjggMzg2LjksMTI0LjggCgkJMzg2LjksNDMuMyA0MTguMiw0My4zIDQxOC4yLDM1LjggMzM2LjcsMzUuOCAJIi8+Cgk8cmVjdCB4PSIzMzYuNyIgeT0iMjQuNSIgY2xhc3M9InN0OCIgd2lkdGg9IjgxLjUiIGhlaWdodD0iNy41Ii8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjQzNS43LDY1LjIgNDMyLDY1LjIgNDMyLDI0LjUgNDI0LjQsMjQuNSA0MjQuNCw3Mi44IDQzNS43LDcyLjggNDM1LjcsNzYuNSA0MjQuNCw3Ni41IDQyNC40LDEyNC44IAoJCTQzMiwxMjQuOCA0MzIsODQuMSA0MzUuNyw4NC4xIDQzNS43LDEyNC44IDQ0My4zLDEyNC44IDQ0My4zLDI0LjUgNDM1LjcsMjQuNSAJIi8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjQ0OS41LDQzLjMgNDgwLjgsNDMuMyA0ODAuOCwxMjQuOCA0ODguNCwxMjQuOCA0ODguNCw0My4zIDQ5Mi4xLDQzLjMgNDkyLjEsMTI0LjggNDk5LjcsMTI0LjggCgkJNDk5LjcsNDMuMyA1MzEsNDMuMyA1MzEsMzUuOCA0NDkuNSwzNS44IAkiLz4KCTxyZWN0IHg9IjQ0OS41IiB5PSIyNC41IiBjbGFzcz0ic3Q4IiB3aWR0aD0iODEuNSIgaGVpZ2h0PSI3LjUiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik02MTMuNiw0Ni44bDUuMy01LjNsLTIuMi0yLjJjLTkuNS05LjUtMjItMTQuNy0zNS41LTE0LjdjLTEzLjQsMC0yNiw1LjItMzUuNCwxNC43CgkJYy05LjUsOS40LTE0LjcsMjItMTQuNywzNS40czUuMiwyNiwxNC43LDM1LjRjOS41LDkuNSwyMiwxNC43LDM1LjQsMTQuN2MxMy40LDAsMjYtNS4yLDM1LjUtMTQuN2wyLjItMi4ybC01LjMtNS4zbC0yLjIsMi4yCgkJYy04LDgtMTguNywxMi40LTMwLjEsMTIuNGMtMTEuNCwwLTIyLjEtNC40LTMwLjEtMTIuNHMtMTIuNC0xOC43LTEyLjQtMzAuMWMwLTExLjQsNC40LTIyLjEsMTIuNC0zMC4xczE4LjctMTIuNCwzMC4xLTEyLjQKCQljMTEuNCwwLDIyLjEsNC40LDMwLjEsMTIuNEw2MTMuNiw0Ni44eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTU4MS4yLDQzLjNjOC4zLDAsMTYuMiwzLjMsMjIuMSw5LjJsMi4yLDIuMmw1LjUtNS41bC0yLjItMi4yYy03LjMtNy4zLTE3LjEtMTEuNC0yNy41LTExLjQKCQljLTEwLjQsMC0yMC4yLDQtMjcuNSwxMS40Yy03LjMsNy4zLTExLjQsMTcuMS0xMS40LDI3LjVzNCwyMC4yLDExLjQsMjcuNWM3LjMsNy4zLDE3LjEsMTEuMywyNy41LDExLjNjMTAuNCwwLDIwLjItNCwyNy41LTExLjMKCQlsMi4yLTIuMmwtNS41LTUuNWwtMi4yLDIuMmMtNS45LDUuOS0xMy43LDkuMi0yMi4xLDkuMmMtOC4zLDAtMTYuMi0zLjMtMjIuMS05LjJjLTUuOS01LjktOS4yLTEzLjctOS4yLTIyLjEKCQljMC04LjMsMy4zLTE2LjIsOS4yLTIyLjFDNTY1LDQ2LjYsNTcyLjksNDMuMyw1ODEuMiw0My4zeiIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI2NzAuOCw2NS4yIDY0Mi42LDY1LjIgNjQyLjYsMjQuNSA2MzUuMSwyNC41IDYzNS4xLDY1LjIgNjMxLjQsNjUuMiA2MzEuNCwyNC41IDYyMy44LDI0LjUgCgkJNjIzLjgsNzIuOCA2NzAuOCw3Mi44IDY3MC44LDc2LjUgNjIzLjgsNzYuNSA2MjMuOCwxMjQuOCA2MzEuNCwxMjQuOCA2MzEuNCw4NC4xIDYzNS4xLDg0LjEgNjM1LjEsMTI0LjggNjQyLjYsMTI0LjggNjQyLjYsODQuMSAKCQk2NzAuOCw4NC4xIDY3MC44LDEyNC44IDY3OC40LDEyNC44IDY3OC40LDI0LjUgNjcwLjgsMjQuNSAJIi8+Cgk8cmVjdCB4PSI2ODIuMSIgeT0iMjQuNSIgY2xhc3M9InN0OCIgd2lkdGg9IjcuNSIgaGVpZ2h0PSIxMDAuMyIvPgoJPHJlY3QgeD0iNzI3LjIiIHk9IjI0LjUiIGNsYXNzPSJzdDgiIHdpZHRoPSI4MS41IiBoZWlnaHQ9IjcuNSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI3MjcuMiw0My4zIDc1OC41LDQzLjMgNzU4LjUsMTI0LjggNzY2LjEsMTI0LjggNzY2LjEsNDMuMyA3NjkuOCw0My4zIDc2OS44LDEyNC44IDc3Ny4zLDEyNC44IAoJCTc3Ny4zLDQzLjMgODA4LjcsNDMuMyA4MDguNywzNS44IDcyNy4yLDM1LjggCSIvPgoJPHJlY3QgeD0iOTQ2LjYiIHk9IjI0LjUiIGNsYXNzPSJzdDgiIHdpZHRoPSI3MC44IiBoZWlnaHQ9IjcuNSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI5NDYuNiwxMjQuOCA5NTQuMSwxMjQuOCA5NTQuMSw0My4zIDk1Ny45LDQzLjMgOTU3LjksMTI0LjggOTY1LjQsMTI0LjggOTY1LjQsODQuMSAxMDA2LjEsODQuMSAKCQkxMDA2LjEsNzYuNSA5NjUuNCw3Ni41IDk2NS40LDcyLjggMTAwNi4xLDcyLjggMTAwNi4xLDY1LjIgOTY1LjQsNjUuMiA5NjUuNCw0My4zIDEwMTcuNCw0My4zIDEwMTcuNCwzNS44IDk0Ni42LDM1LjggCSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSIxMDM0LjksNjUuMiAxMDMxLjIsNjUuMiAxMDMxLjIsMjQuNSAxMDIzLjcsMjQuNSAxMDIzLjcsNzIuOCAxMDM0LjksNzIuOCAxMDM0LjksNzYuNSAxMDIzLjcsNzYuNSAKCQkxMDIzLjcsMTI0LjggMTAzMS4yLDEyNC44IDEwMzEuMiw4NC4xIDEwMzQuOSw4NC4xIDEwMzQuOSwxMjQuOCAxMDQyLjUsMTI0LjggMTA0Mi41LDI0LjUgMTAzNC45LDI0LjUgCSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSIxMDQ4LjcsNDMuMyAxMDgwLjEsNDMuMyAxMDgwLjEsMTI0LjggMTA4Ny42LDEyNC44IDEwODcuNiw0My4zIDEwOTEuMyw0My4zIDEwOTEuMywxMjQuOCAKCQkxMDk4LjksMTI0LjggMTA5OC45LDQzLjMgMTEzMC4yLDQzLjMgMTEzMC4yLDM1LjggMTA0OC43LDM1LjggCSIvPgoJPHJlY3QgeD0iMTA0OC43IiB5PSIyNC41IiBjbGFzcz0ic3Q4IiB3aWR0aD0iODEuNSIgaGVpZ2h0PSI3LjUiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04OTguMiw0My4xbC0yLjItMi43bC0xMy4xLDEzLjJjNSw1LjYsOCwxMi45LDgsMjFjMCwxNy41LTE0LjIsMzEuNy0zMS43LDMxLjdzLTMxLjctMTQuMi0zMS43LTMxLjcKCQlzMTQuMi0zMS43LDMxLjctMzEuN2M4LjEsMCwxNS40LDMsMjEsOGwxMy4yLTEzLjJsLTIuNy0yLjJjLTguOC03LjEtMjAtMTEuMS0zMS40LTExLjFjLTEzLjQsMC0yNiw1LjItMzUuNSwxNC43CgkJYy05LjUsOS40LTE0LjcsMjItMTQuNywzNS40czUuMiwyNiwxNC43LDM1LjRjOS41LDkuNSwyMiwxNC43LDM1LjQsMTQuN3MyNi01LjIsMzUuNC0xNC43YzguOC04LjgsMTMuOS0yMC40LDE0LjYtMzIuOQoJCUM5MDkuOSw2NC43LDkwNiw1Mi43LDg5OC4yLDQzLjF6IE04ODkuMywxMDQuN2MtOCw4LjEtMTguNywxMi41LTMwLjEsMTIuNWMtMTEuNCwwLTIyLjEtNC40LTMwLjEtMTIuNWMtOC4xLTgtMTIuNS0xOC43LTEyLjUtMzAuMQoJCWMwLTExLjQsNC40LTIyLjEsMTIuNS0zMC4xYzgtOCwxOC43LTEyLjQsMzAtMTIuNGM4LDAsMTYsMi4zLDIyLjgsNi42bC0yLjgsMi43Yy02LTMuNy0xMi45LTUuNi0yMC01LjZjLTEwLjQsMC0yMC4xLDQtMjcuNCwxMS40CgkJYy0xNS4xLDE1LjEtMTUuMSwzOS44LDAsNTQuOWM3LjMsNy4zLDE3LjEsMTEuNCwyNy41LDExLjRzMjAuMi00LDI3LjUtMTEuNGMxMi43LTEyLjcsMTQuOS0zMi4yLDUuOC00Ny40bDIuNy0yLjgKCQlDOTA1LjYsNjguNSw5MDMuNCw5MC42LDg4OS4zLDEwNC43eiIvPgo8L2c+CjxnPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI5Ny40LDE5MS44Yy0wLjIsMC4zLTAuNCwwLjUtMC42LDAuN2MtMC4yLDAuMi0wLjUsMC4yLTAuOCwwLjJjLTAuMywwLTAuNy0wLjItMS4yLTAuNXMtMS0wLjctMS43LTEuMgoJCWMtMC43LTAuNC0xLjUtMC44LTIuNS0xLjFzLTIuMi0wLjUtMy42LTAuNWMtMS4zLDAtMi41LDAuMi0zLjUsMC41Yy0xLDAuNC0xLjksMC44LTIuNSwxLjVjLTAuNywwLjYtMS4yLDEuMy0xLjYsMi4xCgkJYy0wLjMsMC44LTAuNSwxLjctMC41LDIuN2MwLDEuMiwwLjMsMi4yLDAuOSwzYzAuNiwwLjgsMS40LDEuNSwyLjQsMi4xczIuMSwxLjEsMy40LDEuNWMxLjIsMC40LDIuNSwwLjgsMy45LDEuMwoJCWMxLjMsMC41LDIuNiwxLDMuOSwxLjVjMS4yLDAuNiwyLjQsMS4zLDMuNCwyLjFjMSwwLjksMS44LDEuOSwyLjQsMy4xYzAuNiwxLjIsMC45LDIuOCwwLjksNC42YzAsMS45LTAuMywzLjctMSw1LjQKCQljLTAuNywxLjctMS42LDMuMS0yLjksNC40Yy0xLjMsMS4yLTIuOCwyLjItNC42LDIuOWMtMS44LDAuNy0zLjksMS4xLTYuMiwxLjFjLTIuOCwwLTUuNC0wLjUtNy43LTEuNWMtMi4zLTEtNC4zLTIuNC02LTQuMgoJCWwxLjctMi44YzAuMi0wLjIsMC40LTAuNCwwLjYtMC42YzAuMi0wLjIsMC41LTAuMiwwLjgtMC4yYzAuNCwwLDAuOSwwLjIsMS41LDAuN2MwLjUsMC41LDEuMiwxLDIuMSwxLjVjMC44LDAuNSwxLjgsMS4xLDMsMS41CgkJYzEuMiwwLjUsMi42LDAuNyw0LjMsMC43YzEuNCwwLDIuNy0wLjIsMy44LTAuNmMxLjEtMC40LDItMC45LDIuOC0xLjZjMC44LTAuNywxLjQtMS41LDEuOC0yLjVzMC42LTIuMSwwLjYtMy4zCgkJYzAtMS4zLTAuMy0yLjQtMC45LTMuM2MtMC42LTAuOC0xLjQtMS42LTIuNC0yLjFjLTEtMC42LTIuMS0xLjEtMy4zLTEuNWMtMS4yLTAuNC0yLjUtMC44LTMuOS0xLjJjLTEuMy0wLjQtMi42LTAuOS0zLjktMS41CgkJYy0xLjItMC42LTIuNC0xLjMtMy4zLTIuMWMtMS0wLjktMS44LTItMi40LTMuM2MtMC42LTEuMy0wLjktMi45LTAuOS00LjljMC0xLjYsMC4zLTMsMC45LTQuNWMwLjYtMS40LDEuNS0yLjcsMi42LTMuOQoJCWMxLjEtMS4xLDIuNS0yLDQuMi0yLjdjMS43LTAuNywzLjYtMSw1LjgtMWMyLjQsMCw0LjcsMC40LDYuNywxLjJzMy44LDEuOSw1LjMsMy40TDI5Ny40LDE5MS44eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTMyOS42LDIyOS4yYy0yLjQsMC00LjMtMC43LTUuNi0yLjFjLTEuMy0xLjQtMi0zLjMtMi01Ljl2LTE4LjloLTMuN2MtMC4zLDAtMC42LTAuMS0wLjgtMC4zCgkJcy0wLjMtMC41LTAuMy0wLjl2LTIuMmw1LjEtMC42bDEuMi05LjZjMC0wLjMsMC4yLTAuNiwwLjQtMC43YzAuMi0wLjIsMC41LTAuMywwLjktMC4zaDIuN3YxMC43aDguOXYzLjloLTguOXYxOC42CgkJYzAsMS4zLDAuMywyLjMsMC45LDIuOWMwLjYsMC42LDEuNSwxLDIuNSwxYzAuNiwwLDEuMS0wLjEsMS41LTAuMmMwLjQtMC4yLDAuOC0wLjMsMS4xLTAuNWMwLjMtMC4yLDAuNi0wLjMsMC44LTAuNQoJCWMwLjItMC4yLDAuNC0wLjIsMC42LTAuMmMwLjMsMCwwLjUsMC4yLDAuOCwwLjVsMS42LDIuNmMtMC45LDAuOS0yLjEsMS42LTMuNCwyLjFDMzMyLjQsMjI5LDMzMSwyMjkuMiwzMjkuNiwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0zNjQsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVjLTAuMiwwLjUtMC41LDAuOS0wLjksMS4yYy0wLjQsMC40LTAuOCwwLjYtMS4yLDAuOGMtMC41LDAuMi0xLDAuMy0xLjUsMC4zCgkJcy0xLTAuMS0xLjUtMC4zcy0wLjktMC41LTEuMi0wLjhjLTAuNC0wLjQtMC42LTAuOC0wLjgtMS4yYy0wLjItMC41LTAuMy0xLTAuMy0xLjVzMC4xLTEsMC4zLTEuNWMwLjItMC41LDAuNS0wLjksMC44LTEuMgoJCWMwLjQtMC40LDAuOC0wLjYsMS4yLTAuOGMwLjUtMC4yLDAuOS0wLjMsMS41LTAuM2MwLjUsMCwxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUMzNjMuOSwxODcsMzY0LDE4Ny41LDM2NCwxODh6IE0zNjIuNywxOTcuOHYzMWgtNS40di0zMUgzNjIuN3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0zOTUuNCwyMjkuMmMtMi40LDAtNC4zLTAuNy01LjYtMi4xYy0xLjMtMS40LTItMy4zLTItNS45di0xOC45aC0zLjdjLTAuMywwLTAuNi0wLjEtMC44LTAuMwoJCWMtMC4yLTAuMi0wLjMtMC41LTAuMy0wLjl2LTIuMmw1LjEtMC42bDEuMy05LjZjMC0wLjMsMC4yLTAuNiwwLjQtMC43YzAuMi0wLjIsMC41LTAuMywwLjktMC4zaDIuN3YxMC43aDguOXYzLjloLTguOXYxOC42CgkJYzAsMS4zLDAuMywyLjMsMSwyLjljMC42LDAuNiwxLjQsMSwyLjQsMWMwLjYsMCwxLjEtMC4xLDEuNS0wLjJjMC40LTAuMiwwLjgtMC4zLDEuMS0wLjVjMC4zLTAuMiwwLjYtMC4zLDAuOC0wLjUKCQljMC4yLTAuMiwwLjQtMC4yLDAuNi0wLjJjMC4zLDAsMC41LDAuMiwwLjgsMC41bDEuNiwyLjZjLTAuOSwwLjktMi4xLDEuNi0zLjQsMi4xQzM5OC4yLDIyOSwzOTYuOCwyMjkuMiwzOTUuNCwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik00NDMuNiwyMDMuM2MtMC4yLDAuMi0wLjMsMC40LTAuNSwwLjVjLTAuMiwwLjEtMC40LDAuMi0wLjcsMC4yYy0wLjMsMC0wLjYtMC4xLTEtMC40CgkJYy0wLjQtMC4zLTAuOC0wLjUtMS40LTAuOHMtMS4yLTAuNi0yLTAuOGMtMC44LTAuMy0xLjctMC40LTIuOS0wLjRjLTEuNSwwLTIuOCwwLjMtNCwwLjhjLTEuMiwwLjUtMi4xLDEuMy0yLjksMi4zCgkJcy0xLjQsMi4yLTEuOCwzLjdzLTAuNiwzLjEtMC42LDQuOWMwLDEuOSwwLjIsMy41LDAuNiw1YzAuNCwxLjUsMSwyLjcsMS44LDMuN2MwLjgsMSwxLjcsMS43LDIuOCwyLjNjMS4xLDAuNSwyLjQsMC44LDMuNywwLjgKCQljMS4zLDAsMi40LTAuMiwzLjMtMC41YzAuOS0wLjMsMS42LTAuNywyLjEtMS4xYzAuNi0wLjQsMS0wLjcsMS40LTEuMWMwLjQtMC4zLDAuNy0wLjUsMS4xLTAuNWMwLjUsMCwwLjgsMC4yLDEsMC41bDEuNSwyCgkJYy0xLjMsMS42LTMsMi45LTUsMy42Yy0yLDAuOC00LjEsMS4xLTYuNCwxLjFjLTEuOSwwLTMuNy0wLjQtNS40LTEuMWMtMS43LTAuNy0zLjEtMS43LTQuMy0zLjFjLTEuMi0xLjQtMi4yLTMtMi45LTUKCQljLTAuNy0yLTEuMS00LjItMS4xLTYuN2MwLTIuMywwLjMtNC40LDEtNi40YzAuNi0yLDEuNi0zLjYsMi44LTUuMWMxLjItMS40LDIuOC0yLjUsNC42LTMuM2MxLjgtMC44LDMuOS0xLjIsNi4yLTEuMgoJCWMyLjIsMCw0LjEsMC4zLDUuNywxLjFjMS43LDAuNywzLjEsMS43LDQuNCwzTDQ0My42LDIwMy4zeiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTQ2NC43LDIyOC43di00NWg1LjR2MTguMmMxLjMtMS40LDIuOC0yLjUsNC40LTMuNGMxLjYtMC44LDMuNS0xLjMsNS42LTEuM2MxLjcsMCwzLjIsMC4zLDQuNSwwLjgKCQljMS4zLDAuNiwyLjQsMS4zLDMuMiwyLjRjMC45LDEsMS41LDIuMywyLDMuN2MwLjQsMS41LDAuNywzLDAuNyw0Ljh2MTkuN2gtNS40di0xOS43YzAtMi4zLTAuNS00LjItMS42LTUuNAoJCWMtMS4xLTEuMy0yLjctMS45LTQuOS0xLjljLTEuNiwwLTMuMSwwLjQtNC41LDEuMnMtMi43LDEuOC0zLjksMy4xdjIyLjhMNDY0LjcsMjI4LjdMNDY0LjcsMjI4Ljd6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNTE5LjcsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVzLTAuNSwwLjktMC45LDEuMmMtMC40LDAuNC0wLjgsMC42LTEuMiwwLjhjLTAuNSwwLjItMSwwLjMtMS41LDAuMwoJCXMtMS0wLjEtMS41LTAuM3MtMC45LTAuNS0xLjItMC44Yy0wLjMtMC40LTAuNi0wLjgtMC44LTEuMmMtMC4yLTAuNS0wLjMtMS0wLjMtMS41czAuMS0xLDAuMy0xLjVzMC41LTAuOSwwLjgtMS4yCgkJYzAuNC0wLjQsMC44LTAuNiwxLjItMC44YzAuNS0wLjIsMS0wLjMsMS41LTAuM3MxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUM1MTkuNiwxODcsNTE5LjcsMTg3LjUsNTE5LjcsMTg4eiBNNTE4LjUsMTk3Ljh2MzFoLTUuNHYtMzFINTE4LjV6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNTQxLjcsMjI4Ljd2LTMxaDMuMmMwLjgsMCwxLjMsMC40LDEuNSwxLjFsMC40LDMuNGMxLjMtMS41LDIuOS0yLjcsNC41LTMuNmMxLjctMC45LDMuNi0xLjQsNS44LTEuNAoJCWMxLjcsMCwzLjIsMC4zLDQuNSwwLjhjMS4zLDAuNiwyLjQsMS4zLDMuMiwyLjRjMC45LDEsMS41LDIuMywyLDMuN2MwLjUsMS41LDAuNywzLDAuNyw0Ljh2MTkuN2gtNS40di0xOS43YzAtMi4zLTAuNS00LjItMS42LTUuNAoJCWMtMS4xLTEuMy0yLjctMS45LTQuOS0xLjljLTEuNiwwLTMuMSwwLjQtNC41LDEuMmMtMS40LDAuOC0yLjcsMS44LTMuOSwzLjF2MjIuOEw1NDEuNywyMjguN0w1NDEuNywyMjguN3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik01OTkuOCwxOTcuMmMxLjMsMCwyLjYsMC4yLDMuOCwwLjRjMS4yLDAuMywyLjIsMC43LDMuMiwxLjNoOC40djJjMCwwLjctMC40LDEuMS0xLjMsMS4zbC0zLjUsMC41CgkJYzAuNywxLjMsMSwyLjgsMSw0LjRjMCwxLjUtMC4zLDIuOS0wLjksNC4xYy0wLjYsMS4yLTEuNCwyLjMtMi40LDMuMnMtMi4yLDEuNi0zLjcsMmMtMS40LDAuNS0zLDAuNy00LjcsMC43CgkJYy0xLjUsMC0yLjgtMC4yLTQuMS0wLjVjLTAuNywwLjQtMS4xLDAuOS0xLjUsMS40Yy0wLjMsMC41LTAuNSwxLTAuNSwxLjRjMCwwLjgsMC4zLDEuMywwLjksMS43YzAuNiwwLjQsMS40LDAuNywyLjQsMC44CgkJYzEsMC4yLDIuMSwwLjMsMy4zLDAuM3MyLjUsMCwzLjgsMHMyLjYsMC4xLDMuOCwwLjNzMi40LDAuNiwzLjMsMS4xYzEsMC41LDEuOCwxLjIsMi40LDIuMWMwLjYsMC45LDAuOSwyLjEsMC45LDMuNQoJCWMwLDEuMy0wLjMsMi42LTEsMy45Yy0wLjcsMS4zLTEuNiwyLjQtMi45LDMuNGMtMS4yLDEtMi44LDEuOC00LjYsMi4zYy0xLjgsMC42LTMuOCwwLjktNi4xLDAuOWMtMi4zLDAtNC4yLTAuMi01LjktMC43CgkJYy0xLjctMC41LTMuMS0xLjEtNC4yLTEuOGMtMS4xLTAuNy0yLTEuNi0yLjUtMi42Yy0wLjYtMS0wLjgtMi0wLjgtMy4xYzAtMS41LDAuNS0yLjgsMS41LTMuOWMxLTEuMSwyLjMtMS45LDQtMi42CgkJYy0wLjktMC40LTEuNi0wLjktMi4xLTEuNmMtMC41LTAuNy0wLjgtMS42LTAuOC0yLjdjMC0wLjQsMC4xLTAuOSwwLjItMS40YzAuMi0wLjUsMC40LTAuOSwwLjctMS40czAuNy0wLjksMS4yLTEuMwoJCWMwLjUtMC40LDEuMS0wLjgsMS43LTEuMWMtMS41LTAuOS0yLjctMi0zLjYtMy40Yy0wLjktMS40LTEuMy0zLjEtMS4zLTVjMC0xLjUsMC4zLTIuOSwwLjktNC4xYzAuNi0xLjIsMS40LTIuMywyLjQtMy4yCgkJczIuMy0xLjUsMy43LTJDNTk2LjYsMTk3LjUsNTk4LjEsMTk3LjIsNTk5LjgsMTk3LjJ6IE02MDkuNSwyMzAuM2MwLTAuOC0wLjItMS40LTAuNi0xLjljLTAuNC0wLjUtMS0wLjgtMS43LTEuMXMtMS42LTAuNC0yLjUtMC42CgkJYy0xLTAuMS0yLTAuMi0zLTAuMmMtMS4xLDAtMi4xLDAtMy4yLDBjLTEuMSwwLTIuMS0wLjEtMy4xLTAuNGMtMS4yLDAuNi0yLjEsMS4yLTIuOCwyYy0wLjcsMC44LTEuMSwxLjctMS4xLDIuOAoJCWMwLDAuNywwLjIsMS4zLDAuNSwyYzAuMywwLjYsMC45LDEuMSwxLjYsMS42YzAuNywwLjQsMS43LDAuOCwyLjgsMWMxLjEsMC4zLDIuNCwwLjQsMy45LDAuNHMyLjgtMC4xLDMuOS0wLjQKCQljMS4yLTAuMywyLjEtMC43LDMtMS4yYzAuOC0wLjUsMS40LTEuMSwxLjgtMS44QzYwOS4zLDIzMS45LDYwOS41LDIzMS4xLDYwOS41LDIzMC4zeiBNNTk5LjgsMjEzLjZjMS4xLDAsMi4xLTAuMiwyLjktMC41CgkJczEuNi0wLjcsMi4xLTEuM2MwLjYtMC41LDEtMS4yLDEuMy0yczAuNC0xLjYsMC40LTIuNWMwLTEuOS0wLjYtMy40LTEuNy00LjVjLTEuMi0xLjEtMi44LTEuNy01LTEuN3MtMy45LDAuNi01LDEuNwoJCWMtMS4xLDEuMS0xLjcsMi42LTEuNyw0LjVjMCwwLjksMC4yLDEuOCwwLjQsMi41YzAuMywwLjgsMC43LDEuNCwxLjMsMnMxLjMsMSwyLjEsMS4zQzU5Ny44LDIxMy40LDU5OC44LDIxMy42LDU5OS44LDIxMy42eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTY3NS41LDE4NC40YzEuNiwwLDMuMSwwLjMsNC40LDAuOHMyLjUsMS4yLDMuNCwyLjFjMSwwLjksMS43LDEuOSwyLjMsM3MwLjksMi4zLDEsMy41bC0zLjQsMC43CgkJYy0wLjEsMC0wLjIsMC0wLjMsMGMtMC4zLDAtMC41LTAuMS0wLjgtMC4yYy0wLjItMC4xLTAuNC0wLjQtMC41LTAuOGMtMC4xLTAuNS0wLjQtMS4xLTAuNy0xLjZjLTAuMy0wLjYtMC43LTEuMS0xLjItMS42CgkJcy0xLjEtMC45LTEuOC0xLjJzLTEuNS0wLjUtMi41LTAuNXMtMS45LDAuMi0yLjcsMC41Yy0wLjgsMC4zLTEuNSwwLjgtMi4xLDEuNGMtMC42LDAuNi0xLDEuMy0xLjMsMi4xcy0wLjUsMS42LTAuNSwyLjUKCQljMCwwLjcsMC4xLDEuNCwwLjMsMi4xYzAuMiwwLjcsMC40LDEuMywwLjgsMmMwLjMsMC43LDAuOCwxLjMsMS4zLDJjMC42LDAuNywxLjIsMS40LDIsMi4ybDEyLjYsMTIuOGMwLjgtMS40LDEuNC0yLjgsMS45LTQuMwoJCXMwLjgtMywwLjktNC41YzAtMC40LDAuMi0wLjcsMC40LTAuOXMwLjUtMC4zLDAuOS0wLjNoMy40YzAsMi4zLTAuNCw0LjYtMS4xLDYuOWMtMC43LDIuMy0xLjcsNC40LTMuMSw2LjRsOS4yLDkuM2gtNS40CgkJYy0wLjYsMC0xLjEtMC4xLTEuNC0wLjJjLTAuNC0wLjEtMC44LTAuNC0xLjItMC45bC00LjQtNC40Yy0xLjksMS45LTQuMSwzLjMtNi42LDQuNGMtMi41LDEuMS01LjIsMS42LTguMiwxLjYKCQljLTEuNiwwLTMuMi0wLjMtNC44LTAuOGMtMS42LTAuNi0zLTEuNC00LjItMi40Yy0xLjItMS4xLTIuMi0yLjMtMy0zLjhzLTEuMS0zLjItMS4xLTUuMWMwLTEuNCwwLjItMi44LDAuNy00CgkJYzAuNS0xLjMsMS4xLTIuNSwyLTMuNWMwLjgtMS4xLDEuOC0yLDMtMi45czIuNC0xLjYsMy44LTIuMmMtMS4yLTEuNi0yLjItMy4xLTIuNy00LjZjLTAuNi0xLjUtMC45LTMtMC45LTQuNgoJCWMwLTEuNSwwLjMtMi45LDAuOC00LjJzMS4zLTIuNCwyLjMtMy40czIuMy0xLjcsMy43LTIuM0M2NzIuMSwxODQuNyw2NzMuNywxODQuNCw2NzUuNSwxODQuNHogTTY2My40LDIxNi42YzAsMS4zLDAuMywyLjUsMC43LDMuNQoJCWMwLjUsMSwxLjEsMS45LDEuOSwyLjZjMC44LDAuNywxLjcsMS4yLDIuNywxLjZjMSwwLjQsMi4xLDAuNSwzLjEsMC41YzIuMywwLDQuMy0wLjQsNi4xLTEuMmMxLjgtMC44LDMuNC0xLjksNC44LTMuM2wtMTIuOS0xMwoJCWMtMi4yLDEuMi0zLjgsMi41LTQuOSw0LjJDNjYzLjksMjEyLjksNjYzLjQsMjE0LjcsNjYzLjQsMjE2LjZ6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzc4LjgsMjI4LjdoLTQuNmMtMC41LDAtMS0wLjEtMS4zLTAuNGMtMC4zLTAuMy0wLjYtMC42LTAuNy0xbC00LjEtMTAuNmgtMTkuN2wtNC4xLDEwLjYKCQljLTAuMSwwLjQtMC40LDAuNy0wLjcsMXMtMC44LDAuNC0xLjMsMC40aC00LjZsMTcuNS00My44aDZMNzc4LjgsMjI4Ljd6IE03NTAuMSwyMTIuNWgxNi40bC02LjktMTcuOGMtMC40LTEuMS0wLjktMi41LTEuMy00LjEKCQljLTAuMiwwLjgtMC40LDEuNi0wLjcsMi4zYy0wLjIsMC43LTAuNCwxLjMtMC42LDEuOUw3NTAuMSwyMTIuNXoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04MDMuMiwxODMuN3Y0NWgtNS40di00NUg4MDMuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04MzUuOSwyMjkuMmMtMi40LDAtNC4zLTAuNy01LjYtMi4xYy0xLjMtMS40LTItMy4zLTItNS45di0xOC45aC0zLjdjLTAuMywwLTAuNi0wLjEtMC44LTAuMwoJCXMtMC4zLTAuNS0wLjMtMC45di0yLjJsNS4xLTAuNmwxLjMtOS42YzAtMC4zLDAuMi0wLjYsMC40LTAuN2MwLjItMC4yLDAuNS0wLjMsMC45LTAuM2gyLjd2MTAuN2g4Ljl2My45aC04Ljl2MTguNgoJCWMwLDEuMywwLjMsMi4zLDEsMi45YzAuNiwwLjYsMS40LDEsMi40LDFjMC42LDAsMS4xLTAuMSwxLjUtMC4yYzAuNC0wLjIsMC44LTAuMywxLjEtMC41czAuNi0wLjMsMC44LTAuNXMwLjQtMC4yLDAuNi0wLjIKCQljMC4zLDAsMC41LDAuMiwwLjgsMC41bDEuNiwyLjZjLTAuOSwwLjktMi4xLDEuNi0zLjQsMi4xQzgzOC43LDIyOSw4MzcuMywyMjkuMiw4MzUuOSwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04NzUuMywxOTcuM2MxLjgsMCwzLjYsMC4zLDUuMSwwLjljMS42LDAuNiwyLjksMS41LDQuMSwyLjdjMS4xLDEuMiwyLDIuNiwyLjcsNC4zYzAuNiwxLjcsMSwzLjcsMSw1LjkKCQljMCwwLjktMC4xLDEuNC0wLjMsMS43cy0wLjUsMC40LTEsMC40aC0yMC42YzAsMiwwLjMsMy43LDAuOCw1LjFjMC41LDEuNCwxLjIsMi43LDIsMy42YzAuOSwxLDEuOSwxLjcsMy4xLDIuMgoJCWMxLjIsMC41LDIuNSwwLjcsNCwwLjdjMS40LDAsMi41LTAuMiwzLjUtMC41czEuOC0wLjcsMi41LTFjMC43LTAuNCwxLjMtMC43LDEuOC0xczAuOS0wLjUsMS4yLTAuNWMwLjQsMCwwLjgsMC4yLDEsMC41bDEuNSwyCgkJYy0wLjcsMC44LTEuNSwxLjUtMi40LDIuMXMtMS45LDEuMS0zLDEuNXMtMi4yLDAuNy0zLjMsMC45cy0yLjMsMC4zLTMuNCwwLjNjLTIuMSwwLTQuMS0wLjQtNS45LTEuMWMtMS44LTAuNy0zLjQtMS44LTQuNy0zLjIKCQlzLTIuMy0zLjEtMy4xLTUuMmMtMC43LTIuMS0xLjEtNC40LTEuMS03LjFjMC0yLjIsMC4zLTQuMiwxLTYuMWMwLjctMS45LDEuNi0zLjUsMi45LTQuOWMxLjItMS40LDIuOC0yLjUsNC42LTMuMgoJCUM4NzEsMTk3LjcsODczLDE5Ny4zLDg3NS4zLDE5Ny4zeiBNODc1LjQsMjAxLjNjLTIuNiwwLTQuNywwLjgtNi4yLDIuM3MtMi40LDMuNi0yLjgsNi4zaDE2LjhjMC0xLjMtMC4yLTIuNC0wLjUtMy41CgkJcy0wLjktMi0xLjUtMi43Yy0wLjctMC44LTEuNS0xLjQtMi41LTEuOEM4NzcuNywyMDEuNSw4NzYuNiwyMDEuMyw4NzUuNCwyMDEuM3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik05MDguNywyMjguN3YtMzFoMy4xYzAuNiwwLDEsMC4xLDEuMiwwLjNzMC40LDAuNiwwLjUsMS4ybDAuNCw0LjhjMS4xLTIuMiwyLjQtMy44LDMuOS01LjEKCQljMS42LTEuMiwzLjQtMS44LDUuNS0xLjhjMC45LDAsMS42LDAuMSwyLjMsMC4zczEuMywwLjUsMS45LDAuOGwtMC43LDQuMWMtMC4xLDAuNS0wLjUsMC44LTEsMC44Yy0wLjMsMC0wLjctMC4xLTEuMy0wLjMKCQlzLTEuNC0wLjMtMi41LTAuM2MtMS45LDAtMy41LDAuNi00LjgsMS42Yy0xLjMsMS4xLTIuMywyLjctMy4yLDQuOHYxOS43aC01LjNWMjI4Ljd6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNOTY4LjYsMjI4LjdoLTIuNGMtMC41LDAtMS0wLjEtMS4zLTAuM3MtMC41LTAuNS0wLjYtMWwtMC42LTIuOWMtMC44LDAuNy0xLjYsMS40LTIuNCwyCgkJYy0wLjgsMC42LTEuNiwxLjEtMi41LDEuNWMtMC44LDAuNC0xLjgsMC43LTIuNywwLjljLTEsMC4yLTIsMC4zLTMuMiwwLjNzLTIuMy0wLjItMy40LTAuNWMtMS4xLTAuMy0yLTAuOC0yLjctMS41CgkJYy0wLjgtMC43LTEuNC0xLjUtMS44LTIuNmMtMC41LTEtMC43LTIuMi0wLjctMy43YzAtMS4yLDAuMy0yLjQsMS0zLjVzMS44LTIuMSwzLjMtM3MzLjUtMS42LDUuOS0yLjJjMi40LTAuNiw1LjQtMC44LDguOS0wLjhWMjA5CgkJYzAtMi40LTAuNS00LjItMS42LTUuNWMtMS0xLjItMi41LTEuOS00LjYtMS45Yy0xLjMsMC0yLjQsMC4yLTMuMywwLjVjLTAuOSwwLjMtMS43LDAuNy0yLjQsMS4xYy0wLjcsMC40LTEuMiwwLjgtMS43LDEuMQoJCXMtMSwwLjUtMS40LDAuNXMtMC43LTAuMS0xLTAuM3MtMC41LTAuNC0wLjctMC43bC0xLTEuN2MxLjctMS43LDMuNi0yLjksNS41LTMuN2MyLTAuOCw0LjItMS4yLDYuNi0xLjJjMS43LDAsMy4zLDAuMyw0LjYsMC45CgkJYzEuMywwLjYsMi41LDEuNCwzLjQsMi40czEuNiwyLjIsMi4xLDMuN2MwLjUsMS40LDAuNywzLDAuNyw0LjhMOTY4LjYsMjI4LjdMOTY4LjYsMjI4Ljd6IE05NTQuNSwyMjUuNGMxLDAsMS44LTAuMSwyLjYtMC4zCgkJczEuNS0wLjUsMi4yLTAuOGMwLjctMC40LDEuNC0wLjgsMi0xLjNzMS4zLTEuMSwxLjktMS43di02LjRjLTIuNSwwLTQuNiwwLjItNi40LDAuNWMtMS43LDAuMy0zLjIsMC43LTQuMywxLjJzLTEuOSwxLjEtMi40LDEuOAoJCXMtMC43LDEuNS0wLjcsMi4zczAuMSwxLjUsMC40LDIuMWMwLjMsMC42LDAuNiwxLjEsMS4xLDEuNWMwLjQsMC40LDEsMC43LDEuNiwwLjhDOTUzLjEsMjI1LjMsOTUzLjgsMjI1LjQsOTU0LjUsMjI1LjR6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNOTk5LjksMjI5LjJjLTIuNCwwLTQuMy0wLjctNS42LTIuMWMtMS4zLTEuNC0yLTMuMy0yLTUuOXYtMTguOWgtMy43Yy0wLjMsMC0wLjYtMC4xLTAuOC0wLjMKCQlzLTAuMy0wLjUtMC4zLTAuOXYtMi4ybDUuMS0wLjZsMS4zLTkuNmMwLTAuMywwLjItMC42LDAuNC0wLjdjMC4yLTAuMiwwLjUtMC4zLDAuOS0wLjNoMi43djEwLjdoOC45djMuOWgtOC45djE4LjYKCQljMCwxLjMsMC4zLDIuMywxLDIuOWMwLjYsMC42LDEuNCwxLDIuNCwxYzAuNiwwLDEuMS0wLjEsMS41LTAuMmMwLjQtMC4yLDAuOC0wLjMsMS4xLTAuNXMwLjYtMC4zLDAuOC0wLjVzMC40LTAuMiwwLjYtMC4yCgkJYzAuMywwLDAuNSwwLjIsMC44LDAuNWwxLjYsMi42Yy0wLjksMC45LTIuMSwxLjYtMy40LDIuMUMxMDAyLjcsMjI5LDEwMDEuMywyMjkuMiw5OTkuOSwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0xMDM0LjMsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVjLTAuMiwwLjUtMC41LDAuOS0wLjksMS4yYy0wLjQsMC40LTAuOCwwLjYtMS4yLDAuOGMtMC41LDAuMi0xLDAuMy0xLjUsMC4zCgkJcy0xLTAuMS0xLjUtMC4zcy0wLjktMC41LTEuMi0wLjhjLTAuNC0wLjQtMC42LTAuOC0wLjgtMS4yYy0wLjItMC41LTAuMy0xLTAuMy0xLjVzMC4xLTEsMC4zLTEuNWMwLjItMC41LDAuNS0wLjksMC44LTEuMgoJCWMwLjQtMC40LDAuOC0wLjYsMS4yLTAuOGMwLjUtMC4yLDAuOS0wLjMsMS41LTAuM2MwLjUsMCwxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUMxMDM0LjIsMTg3LDEwMzQuMywxODcuNSwxMDM0LjMsMTg4eiBNMTAzMy4xLDE5Ny44djMxaC01LjR2LTMxSDEwMzMuMXoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0xMDY4LjksMTk3LjNjMi4zLDAsNC4zLDAuNCw2LjEsMS4xYzEuOCwwLjgsMy40LDEuOCw0LjYsMy4yYzEuMywxLjQsMi4zLDMuMSwyLjksNWMwLjcsMiwxLDQuMiwxLDYuNgoJCWMwLDIuNC0wLjMsNC42LTEsNi42Yy0wLjcsMi0xLjcsMy42LTIuOSw1Yy0xLjMsMS40LTIuOCwyLjUtNC42LDMuMmMtMS44LDAuNy0zLjksMS4xLTYuMSwxLjFjLTIuMywwLTQuMy0wLjQtNi4xLTEuMQoJCWMtMS44LTAuNy0zLjQtMS44LTQuNy0zLjJjLTEuMy0xLjQtMi4zLTMtMy01Yy0wLjctMi0xLTQuMi0xLTYuNmMwLTIuNCwwLjMtNC42LDEtNi42YzAuNy0yLDEuNy0zLjYsMy01YzEuMy0xLjQsMi44LTIuNSw0LjctMy4yCgkJQzEwNjQuNiwxOTcuNiwxMDY2LjYsMTk3LjMsMTA2OC45LDE5Ny4zeiBNMTA2OC45LDIyNC45YzMuMSwwLDUuMy0xLDYuOC0zLjFjMS41LTIsMi4zLTQuOSwyLjMtOC42YzAtMy43LTAuOC02LjYtMi4zLTguNgoJCWMtMS41LTIuMS0zLjgtMy4xLTYuOC0zLjFjLTEuNSwwLTIuOSwwLjMtNCwwLjhzLTIuMSwxLjMtMi45LDIuM3MtMS4zLDIuMi0xLjcsMy43cy0wLjYsMy4xLTAuNiw0LjljMCwxLjgsMC4yLDMuNSwwLjYsNC45CgkJYzAuNCwxLjUsMC45LDIuNywxLjcsMy43YzAuOCwxLDEuNywxLjcsMi45LDIuM0MxMDY2LDIyNC42LDEwNjcuMywyMjQuOSwxMDY4LjksMjI0Ljl6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNMTEwNCwyMjguN3YtMzFoMy4yYzAuOCwwLDEuMywwLjQsMS41LDEuMWwwLjQsMy40YzEuMy0xLjUsMi45LTIuNyw0LjUtMy42YzEuNy0wLjksMy42LTEuNCw1LjgtMS40CgkJYzEuNywwLDMuMiwwLjMsNC41LDAuOGMxLjMsMC42LDIuNCwxLjMsMy4yLDIuNGMwLjksMSwxLjUsMi4zLDIsMy43YzAuNSwxLjUsMC43LDMsMC43LDQuOHYxOS43aC01LjR2LTE5LjdjMC0yLjMtMC41LTQuMi0xLjYtNS40CgkJYy0xLjEtMS4zLTIuNy0xLjktNC45LTEuOWMtMS42LDAtMy4xLDAuNC00LjUsMS4ycy0yLjcsMS44LTMuOSwzLjF2MjIuOEwxMTA0LDIyOC43TDExMDQsMjI4Ljd6Ii8+CjwvZz4KPGc+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTI0LjEsMjYuNWMtNTguNSwwLTEwNS44LDQ3LjQtMTA1LjgsMTA1LjhzNDcuNCwxMDUuOCwxMDUuOCwxMDUuOFMyMzAsMTkwLjksMjMwLDEzMi40CgkJCUMyMzAsNzQsMTgyLjYsMjYuNSwxMjQuMSwyNi41eiBNMjIzLjMsMTMyLjdjMCw1NC42LTQ0LjMsOTktOTksOTljLTU0LjYsMC05OS00NC4zLTk5LTk5YzAtNTQuNiw0NC4zLTk5LDk5LTk5CgkJCUMxNzksMzMuNywyMjMuMyw3OCwyMjMuMywxMzIuN3oiLz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTI0LjEsMzcuNmMtNTIuNCwwLTk0LjksNDIuNS05NC45LDk0LjlzNDIuNSw5NC45LDk0LjksOTQuOXM5NC45LTQyLjUsOTQuOS05NC45CgkJCUMyMTguOSw4MCwxNzYuNSwzNy42LDEyNC4xLDM3LjZ6IE0yMTMsMTMyLjdjMCw0OS0zOS43LDg4LjYtODguNyw4OC42cy04OC42LTM5LjctODguNi04OC42YzAtNDksMzkuNy04OC43LDg4LjYtODguNwoJCQlDMTczLjMsNDMuOSwyMTMsODMuNiwyMTMsMTMyLjd6Ii8+Cgk8L2c+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTM4LjcsMTYwLjdjLTYuOSwwLTEyLjUsNS42LTEyLjUsMTIuNWMwLDYuOSw1LjYsMTIuNSwxMi41LDEyLjVjNi45LDAsMTIuNS01LjYsMTIuNS0xMi41CgkJCUMxNTEuMSwxNjYuNCwxNDUuNSwxNjAuNywxMzguNywxNjAuN3ogTTEzOC43LDE3OS41Yy0zLjUsMC02LjMtMi44LTYuMy02LjNzMi44LTYuMyw2LjMtNi4zYzMuNSwwLDYuMywyLjgsNi4zLDYuMwoJCQlTMTQyLjEsMTc5LjUsMTM4LjcsMTc5LjV6Ii8+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEzOC43LDE1MWMtNC42LDAtOSwxLjUtMTIuNiw0djQuOXYzLjhjMi45LTMuOCw3LjUtNi4zLDEyLjYtNi4zYzguNywwLDE1LjgsNy4xLDE1LjgsMTUuOAoJCQljMCw4LjctNy4xLDE1LjgtMTUuOCwxNS44Yy04LjcsMC0xNS44LTcuMS0xNS44LTE1LjhsMCwwdi0xMC43Yy0xLjIsMS42LTIsMy42LTIuNSw1LjZ2LTcuNGMtMi40LDMuNi0zLjgsNy44LTMuOCwxMi40CgkJCWMwLDEyLjIsOS45LDIyLjIsMjIuMiwyMi4yYzEyLjIsMCwyMi4yLTkuOSwyMi4yLTIyLjJDMTYwLjcsMTYwLjksMTUwLjksMTUxLDEzOC43LDE1MXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTE2LjUsNjkuNXY1My40djYuNHYzLjF2Ni4zdjM0LjNoMy4zYzAuMS0zLjQsMS4yLTYuNSwzLjEtOXYtMjUuOGMtMi40LTAuNy00LjMtMi45LTQuMy01LjYKCQkJYzAtMi43LDEuOC00LjksNC4zLTUuNlY2OS41TDExNi41LDY5LjVMMTE2LjUsNjkuNXoiLz4KCQk8Zz4KCQkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEyNy4xLDEzMi41YzAtMC45LTAuNS0xLjYtMS4yLTIuMXY0LjNDMTI2LjYsMTM0LjEsMTI3LjEsMTMzLjQsMTI3LjEsMTMyLjV6Ii8+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik0xMjYuMSw2OS41djU3LjRjMi40LDAuNyw0LjMsMi45LDQuMyw1LjZjMCwyLjYtMS43LDQuOC00LjMsNS42djIyLjVjMS44LTEuNSw0LTIuNCw2LjQtMi45VjY5LjVIMTI2LjF6Ii8+CgkJPC9nPgoJPC9nPgoJPGc+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTgzLjUsMTA1LjhjLTYuOSwwLTEyLjUsNS42LTEyLjUsMTIuNWMwLDYuOSw1LjYsMTIuNSwxMi41LDEyLjVjNi45LDAsMTIuNS01LjYsMTIuNS0xMi41CgkJCUM5NS45LDExMS40LDkwLjMsMTA1LjgsODMuNSwxMDUuOHogTTgzLjUsMTEyYzMuNSwwLDYuMywyLjgsNi4zLDYuM2MwLDMuNS0yLjgsNi4zLTYuMyw2LjNzLTYuMy0yLjgtNi4zLTYuMwoJCQlDNzcuMiwxMTQuOCw4MCwxMTIsODMuNSwxMTJ6Ii8+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEwNS43LDExOC4zYzAsNC42LTEuNSw5LTQsMTIuNmgtNC45SDkzYzMuOC0yLjksNi4zLTcuNSw2LjMtMTIuNmMwLTguNy03LjEtMTUuOC0xNS44LTE1LjgKCQkJcy0xNS44LDcuMS0xNS44LDE1LjhzNy4xLDE1LjgsMTUuOCwxNS44bDAsMGgxMC43Yy0xLjcsMS4yLTMuNiwyLTUuNiwyLjVoNy40Yy0zLjYsMi40LTcuOCwzLjgtMTIuNCwzLjgKCQkJYy0xMi4yLDAtMjIuMi05LjktMjIuMi0yMi4yQzYxLjQsMTA2LDcxLjIsOTYsODMuNSw5NkM5NS43LDk2LjIsMTA1LjcsMTA2LjEsMTA1LjcsMTE4LjN6Ii8+CgkJPGc+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik0xMjQuNCwxMjkuN2MtMSwwLTEuNywwLjUtMi4yLDEuMmg0LjRDMTI2LjEsMTMwLjIsMTI1LjMsMTI5LjcsMTI0LjQsMTI5Ljd6Ii8+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik05OC45LDEyNC41Yy0wLjUsMi4zLTEuNSw0LjYtMi45LDYuNGgyMi44YzAuNy0yLjQsMi45LTQuMyw1LjYtNC4zYzIuNywwLDQuOSwxLjgsNS42LDQuM2g1Ni44di02LjRIOTguOXoiCgkJCQkvPgoJCTwvZz4KCQk8Zz4KCQkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEyNC40LDEzNS4zYzAuOSwwLDEuNi0wLjUsMi4xLTEuMWgtNC4zQzEyMi44LDEzNC44LDEyMy41LDEzNS4zLDEyNC40LDEzNS4zeiIvPgoJCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTMwLDEzNC4yYy0wLjcsMi40LTIuOSw0LjItNS42LDQuMmMtMi42LDAtNC44LTEuNy01LjYtNC4yaC0yNmMtMi41LDEuOC01LjYsMy05LDMuMXYzLjNoMzQuM2g2LjRoMy4xaDYuNAoJCQkJaDUzdi02LjRIMTMweiIvPgoJCTwvZz4KCTwvZz4KCTxyZWN0IHg9IjEyMi44IiB5PSIxMzAuOSIgY2xhc3M9InN0OSIgd2lkdGg9IjMuMiIgaGVpZ2h0PSIzLjIiLz4KCTxlbGxpcHNlIGNsYXNzPSJzdDkiIGN4PSIxMjQuNCIgY3k9IjEzMi41IiByeD0iMi43IiByeT0iMi43Ii8+CjwvZz4KPGc+Cgk8cmVjdCB4PSIyNzIuNiIgeT0iMTU1IiBjbGFzcz0ic3Q4IiB3aWR0aD0iMzkwLjciIGhlaWdodD0iMi42Ii8+Cgk8cmVjdCB4PSI3MzguNCIgeT0iMTU1IiBjbGFzcz0ic3Q4IiB3aWR0aD0iMzkwLjciIGhlaWdodD0iMi42Ii8+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNjgzLjksMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzY4Mi4yLDE1Mi41LDY4My45LDE1NC4yLDY4My45LDE1Ni4zeiIKCQkJLz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzA0LjcsMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzcwMywxNTIuNSw3MDQuNywxNTQuMiw3MDQuNywxNTYuM3oiLz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzI1LjQsMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzcyMy43LDE1Mi41LDcyNS40LDE1NC4yLDcyNS40LDE1Ni4zeiIKCQkJLz4KCTwvZz4KPC9nPgo8dGV4dCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDI2OS42NTI2IDIyOC43MjEyKSIgY2xhc3M9InN0MTAgc3QxMSBzdDEyIHN0MTMiPlN0aXRjaGluZyAmYW1wOyBBbHRlcmF0aW9uPC90ZXh0Pgo8L3N2Zz4K" alt="Stitch to Fit" class="header-logo-img">
+    <div>
+      <div class="header-title">Stitch to Fit — Accounts Ver 9</div>
+      <div class="header-sub">Account Management System</div>
+      <div class="header-sub" style="letter-spacing:0.08em;text-transform:none;color:var(--gold2);margin-top:2px">Developed by (Ayyaz Masood Khan)</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="exportExcel()">📊 Excel</button>
+    <button class="btn btn-gold btn-sm" onclick="backupData()">💾 Backup</button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <div class="nav-tab active" onclick="showPage('dashboard')">🏠 Dashboard</div>
+  <div class="nav-tab" onclick="showPage('income')">💰 Income</div>
+  <div class="nav-tab" onclick="showPage('expenditure')">📤 Expenditure</div>
+  <div class="nav-tab" onclick="showPage('reports')">📊 Reports</div>
+  <div class="nav-tab" onclick="showPage('duplicates')">🔍 Duplicates</div>
+  <div class="nav-tab" onclick="showPage('settings')">⚙️ Settings</div>
+</nav>
+
+<main class="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="page-dashboard" class="page active">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:'Libre Baskerville',serif;font-size:20px;color:var(--ink)">Financial Overview</div>
+        <div id="todayDate" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#888;margin-top:2px"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-blue" onclick="showPage('reports')">📊 Reports</button>
+        <button class="btn btn-sm btn-green" onclick="showPage('income')">+ Income</button>
+        <button class="btn btn-sm btn-red" onclick="showPage('expenditure')">+ Expense</button>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="summaryCards"></div>
+
+    <!-- DASHBOARD CHARTS -->
+    <div class="charts-grid" id="dashCharts">
+      <div class="chart-card">
+        <div class="chart-title">📊 Cash vs Bank Balance</div>
+        <div class="chart-wrap"><canvas id="chartBalancePie"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📈 Monthly Income vs Expense</div>
+        <div class="chart-wrap"><canvas id="chartMonthlyBar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🏷️ Expenditure by Category</div>
+        <div class="chart-wrap"><canvas id="chartCategoryPie"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📅 Daily Trend (Last 30 days)</div>
+        <div class="chart-wrap"><canvas id="chartDailyLine"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>🕐</span> Today's Activity</div>
+      </div>
+      <div class="section-body" id="todayActivity"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>📋</span> Recent Transactions</div>
+        <button class="btn btn-sm btn-blue" onclick="showPage('expenditure')">View All</button>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="table-wrap" id="recentTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INCOME ===== -->
+  <div id="page-income" class="page">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>💰</span> Record Income</div>
+        <div id="incomeEditBadge" style="display:none" class="badge" style="background:#e8f4ff;">Editing</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Date</label><input type="date" id="inc_date"></div>
+          <div class="form-group"><label>Company / Source</label><input type="text" id="inc_company" placeholder="Company name"></div>
+          <div class="form-group"><label>Amount in Cash (PKR)</label><input type="number" id="inc_cash" placeholder="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Amount in Bank (PKR)</label><input type="number" id="inc_bank" placeholder="0" min="0" step="0.01"></div>
+          <div class="form-group span2"><label>Remarks / Reference</label><input type="text" id="inc_remarks" placeholder="Optional notes or reference number"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-green" onclick="saveIncome()">✅ Save Income</button>
+          <button class="btn btn-outline" id="incCancelBtn" style="display:none;color:#333" onclick="cancelIncomeEdit()">✖ Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>📋</span> Income Records</div>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="compact-search-panel">
+          <div class="mini-field"><label>Search</label><input type="text" id="incSearch" oninput="renderIncomeTable()" placeholder="Any word / amount"></div>
+          <div class="mini-field"><label>Source</label><input type="text" id="incFilterSource" list="incomeSourcesList" oninput="renderIncomeTable()" placeholder="Company / source"></div>
+          <datalist id="incomeSourcesList"></datalist>
+          <div class="mini-field"><label>From</label><input type="date" id="incDateFrom" onchange="renderIncomeTable()" title="Income date from"></div>
+          <div class="mini-field"><label>To</label><input type="date" id="incDateTo" onchange="renderIncomeTable()" title="Income date to"></div>
+          <div class="mini-field"><label>Month</label><input type="month" id="incFilterMonth" onchange="renderIncomeTable()" title="Monthly quick filter"></div>
+          <button class="btn btn-sm btn-outline" style="color:#333" onclick="clearIncomeFilters()">Clear</button>
+          <button class="btn btn-sm btn-blue" onclick="printFilteredRecords('income')">🖨 Print</button>
+        </div>
+        <div class="table-wrap" id="incomeTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXPENDITURE ===== -->
+  <div id="page-expenditure" class="page">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>📤</span> Record Expenditure</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Payment Date</label><input type="date" id="exp_payment_date"></div>
+          <div class="form-group"><label>Bill Date</label><input type="date" id="exp_bill_date"></div>
+          <div class="form-group"><label>Account Head</label>
+            <select id="exp_account_head"><option value="">-- Select Account Head --</option></select>
+          </div>
+          <div class="form-group"><label>Paid To (Vendor)</label>
+            <input type="text" id="exp_paid_to" list="vendorsList" placeholder="Vendor or payee name">
+            <datalist id="vendorsList"></datalist>
+          </div>
+          <div class="form-group"><label>Amount in Cash (PKR)</label><input type="number" id="exp_cash" placeholder="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Amount by Bank Transfer (PKR)</label><input type="number" id="exp_bank" placeholder="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Auto Bill / Receipt Number</label><input type="text" id="exp_voucher" placeholder="Auto generated if blank"></div>
+          <div class="form-group"><label>Description</label><input type="text" id="exp_desc" placeholder="Brief description"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-red" onclick="saveExpenditure()">✅ Save Expenditure</button>
+          <button class="btn btn-outline" id="expCancelBtn" style="display:none;color:#333" onclick="cancelExpEdit()">✖ Cancel Edit</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>📋</span> Expenditure Records</div>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="compact-search-panel exp">
+          <div class="mini-field"><label>Search</label><input type="text" id="expSearch" oninput="renderExpTable()" placeholder="Any word / amount"></div>
+          <div class="mini-field"><label>Paid To</label><input type="text" id="expFilterPaidTo" list="vendorsList" oninput="renderExpTable()" placeholder="Vendor / payee"></div>
+          <div class="mini-field"><label>From</label><input type="date" id="expDateFrom" onchange="renderExpTable()" title="Payment date from"></div>
+          <div class="mini-field"><label>To</label><input type="date" id="expDateTo" onchange="renderExpTable()" title="Payment date to"></div>
+          <div class="mini-field"><label>Month</label><input type="month" id="expFilterMonth" onchange="renderExpTable()" title="Monthly quick filter"></div>
+          <div class="mini-field"><label>Head</label><select id="expFilterHead" onchange="renderExpTable()"><option value="">All Heads</option></select></div>
+          <button class="btn btn-sm btn-outline" style="color:#333" onclick="clearExpFilters()">Clear</button>
+          <button class="btn btn-sm btn-blue" onclick="printFilteredRecords('expenditure')">🖨 Print</button>
+        </div>
+        <div class="table-wrap" id="expTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DUPLICATE FINDER ===== -->
+  <div id="page-duplicates" class="page">
+    <div class="section"><div class="section-header"><div class="section-title"><span>🔍</span> Duplicate Entry Finder</div><button class="btn btn-sm btn-blue" onclick="renderDuplicateFinder()">🔄 Refresh</button></div>
+      <div class="section-body">
+        <div class="filter-bar"><div class="form-group"><label>Record Type</label><select id="dupType" onchange="renderDuplicateFinder()"><option value="all">Income + Expenditure</option><option value="income">Income Only</option><option value="expenditure">Expenditure Only</option></select></div><div class="form-group"><label>Match Rule</label><select id="dupMode" onchange="renderDuplicateFinder()"><option value="exact">Exact: all main fields same</option><option value="likely">Likely: date, name/payee and amount same</option></select></div><button class="btn btn-sm btn-green" onclick="renderDuplicateFinder()">Find Duplicates</button><button class="btn btn-sm btn-outline" style="color:#333" onclick="clearDuplicateReviewMarks()">Show Kept Again</button></div>
+        <div style="font-size:12px;color:#666;margin-bottom:12px">Use <b>Keep</b> to mark a record as reviewed, <b>Edit</b> to open the original form, or <b>Delete</b> to remove a duplicate entry.</div>
+        <div id="duplicateSummary" class="summary-grid" style="margin-bottom:14px"></div><div id="duplicateResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS ===== -->
+  <div id="page-reports" class="page">
+    <!-- Print header shown only when printing -->
+    <div class="print-report-header" id="printReportHeader">
+      <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDIwLjEuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCAxMTQ4LjkgMjU1IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMTQ4LjkgMjU1OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+CjxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+Cgkuc3Qwe2Rpc3BsYXk6bm9uZTt9Cgkuc3Qxe2Rpc3BsYXk6aW5saW5lO30KCS5zdDJ7ZmlsbDojNTc2NDg0O30KCS5zdDN7ZmlsbDojN0Q4REI3O30KCS5zdDR7ZGlzcGxheTppbmxpbmU7ZmlsbDojMjAyQTQ3O30KCS5zdDV7ZmlsbDojMjAyQTQ3O30KCS5zdDZ7ZGlzcGxheTppbmxpbmU7ZmlsbDojODM4OTlCO30KCS5zdDd7ZmlsbDojNEE1MDVFO30KCS5zdDh7ZmlsbDojNDA3QUJDO30KCS5zdDl7ZmlsbDojRDA1NDlFO30KCS5zdDEwe2Rpc3BsYXk6bm9uZTtmaWxsOiMyMDJBNDc7ZW5hYmxlLWJhY2tncm91bmQ6bmV3ICAgIDt9Cgkuc3QxMXtmb250LWZhbWlseTonTGF0by1SZWd1bGFyJzt9Cgkuc3QxMntmb250LXNpemU6NjEuMTExN3B4O30KCS5zdDEze2xldHRlci1zcGFjaW5nOjEyO30KPC9zdHlsZT4KPGcgY2xhc3M9InN0MCI+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNLTEwMDkuMi0xMDAuNmMtMTkuOSwwLTM2LjEsMTYuMi0zNi4xLDM2LjFzMTYuMiwzNi4xLDM2LjEsMzYuMWMxOS45LDAsMzYuMS0xNi4yLDM2LjEtMzYuMQoJCQlTLTk4OS4yLTEwMC42LTEwMDkuMi0xMDAuNnogTS0xMDA5LjItMzQuNGMtMTYuNiwwLTMwLjEtMTMuNS0zMC4xLTMwLjFzMTMuNS0zMC4xLDMwLjEtMzAuMWMxNi42LDAsMzAuMSwxMy41LDMwLjEsMzAuMQoJCQlDLTk3OS00Ny45LTk5Mi41LTM0LjQtMTAwOS4yLTM0LjR6Ii8+CgkJPGc+CgkJCTxnPgoJCQkJPHBhdGggY2xhc3M9InN0MiIgZD0iTS0xMDA2LjUtNTYuMmMwLDEuNy0xLjQsMy0zLDNsMCwwYy0xLjcsMC0zLDMuMy0zLDEuNnYtMzIuN2MwLTEuNywxLjQtMywzLTNsMCwwYzEuNywwLDMsMS40LDMsM1YtNTYuMnoiCgkJCQkJLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAwNC44LTU4LjVjLTQuMywwLTcuOCwzLjUtNy44LDcuOHMzLjUsNy44LDcuOCw3LjhzNy44LTMuNSw3LjgtNy44Qy05OTctNTUtMTAwMC41LTU4LjUtMTAwNC44LTU4LjV6CgkJCQkJIE0tMTAwNC44LTQ3LjdjLTEuNywwLTMtMS4zLTMtM3MxLjMtMywzLTNzMywxLjMsMywzQy0xMDAxLjgtNDkuMS0xMDAzLjItNDcuNy0xMDA0LjgtNDcuN3oiLz4KCQkJPC9nPgoJCQk8Zz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAxOC40LTY4Yy0xLjcsMC0zLDEuNC0zLDNsMCwwYzAsMS43LTMuMywzLTEuNiwzaDMyLjdjMS43LDAsMy0xLjQsMy0zbDAsMGMwLTEuNy0xLjQtMy0zLTNILTEwMTguNHoiLz4KCQkJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0tMTAyMy44LTc3LjVjLTQuMywwLTcuOCwzLjUtNy44LDcuOHMzLjUsNy44LDcuOCw3LjhjNC4zLDAsNy44LTMuNSw3LjgtNy44CgkJCQkJQy0xMDE2LjEtNzQtMTAxOS41LTc3LjUtMTAyMy44LTc3LjV6IE0tMTAyMy44LTcyLjdjMS43LDAsMywxLjMsMywzcy0xLjMsMy0zLDNjLTEuNywwLTMtMS4zLTMtMwoJCQkJCUMtMTAyNi44LTcxLjQtMTAyNS41LTcyLjctMTAyMy44LTcyLjd6Ii8+CgkJCTwvZz4KCQk8L2c+Cgk8L2c+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3QzIiBkPSJNLTU3NC45LTY3LjljLTYuMSwwLTExLDQuOS0xMSwxMWwwLDBjMCw2LjEtMTIsMTEtNS45LDExaDExNy45YzYuMSwwLDExLTQuOSwxMS0xMWwwLDBjMC02LjEtNC45LTExLTExLTExCgkJCUgtNTc0Ljl6Ii8+CgkJPHBhdGggY2xhc3M9InN0MyIgZD0iTS01OTQuNS0xMDIuMWMtMTUuNSwwLTI4LjEsMTIuNi0yOC4xLDI4LjFzMTIuNiwyOC4xLDI4LjEsMjguMXMyOC4xLTEyLjYsMjguMS0yOC4xCgkJCUMtNTY2LjQtODkuNi01NzktMTAyLjEtNTk0LjUtMTAyLjF6IE0tNTk0LjUtODQuOWM2LDAsMTAuOCw0LjksMTAuOCwxMC44YzAsNi00LjksMTAuOC0xMC44LDEwLjhjLTYsMC0xMC44LTQuOS0xMC44LTEwLjgKCQkJQy02MDUuNC04MC02MDAuNS04NC45LTU5NC41LTg0Ljl6Ii8+Cgk8L2c+Cgk8cGF0aCBjbGFzcz0ic3Q0IiBkPSJNLTUyNS0yOC42Yy04LjksMC0xNi4xLDcuMi0xNi4xLDE2LjFzNy4yLDE2LjEsMTYuMSwxNi4xYzguOSwwLDE2LjEtNy4yLDE2LjEtMTYuMQoJCUMtNTA5LTIxLjQtNTE2LjItMjguNi01MjUtMjguNnogTS01MjUtMS43Yy02LDAtMTAuOC00LjktMTAuOC0xMC44YzAtNiw0LjktMTAuOCwxMC44LTEwLjhjNiwwLDEwLjgsNC45LDEwLjgsMTAuOAoJCUMtNTE0LjItNi42LTUxOS4xLTEuNy01MjUtMS43eiIvPgoJPGcgY2xhc3M9InN0MSI+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDIwLjUtNjQuOWgzMXYxLjNoLTE0LjFoLTIuNmgtMS4zaC0yLjZoLTE0LjF2LTAuN0MtMTAyMi44LTY0LjMtMTAyMS41LTY0LjUtMTAyMC41LTY0Ljl6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDE4LTY3LjZoMjguNXYxLjNoLTI5LjdDLTEwMTguNi02Ni42LTEwMTguMi02Ny4xLTEwMTgtNjcuNnoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTEwMTYuNS03MS40YzAsMi0wLjcsMy44LTIsNS4yaC0yYzEuNi0xLjIsMi42LTMuMSwyLjYtNS4yYzAtMy42LTIuOS02LjUtNi41LTYuNWMtMy42LDAtNi41LDIuOS02LjUsNi41CgkJCXMyLjksNi41LDYuNSw2LjVsMCwwaDQuNGMtMS4zLDAuOS0yLjgsMS4zLTQuNCwxLjNjLTQuMywwLTcuOS0zLjUtNy45LTcuOWMwLTQuMywzLjUtNy45LDcuOS03LjkKCQkJQy0xMDIwLTc5LjMtMTAxNi41LTc1LjgtMTAxNi41LTcxLjR6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS0xMDI0LjQtNzYuNmMtMi44LDAtNS4xLDIuMy01LjEsNS4xYzAsMi44LDIuMyw1LjEsNS4xLDUuMWMyLjgsMCw1LjEtMi4zLDUuMS01LjEKCQkJQy0xMDE5LjItNzQuMy0xMDIxLjUtNzYuNi0xMDI0LjQtNzYuNnogTS0xMDI0LjQtNzUuMmMyLjEsMCwzLjgsMS43LDMuOCwzLjhjMCwyLjEtMS43LDMuOC0zLjgsMy44Yy0yLjEsMC0zLjgtMS43LTMuOC0zLjgKCQkJQy0xMDI4LjItNzMuNS0xMDI2LjUtNzUuMi0xMDI0LjQtNzUuMnoiLz4KCTwvZz4KCTxwYXRoIGNsYXNzPSJzdDYiIGQ9Ik0tMTAwNS02Mi4zYy01LjEsMC05LjIsNC4xLTkuMiw5LjJzNC4xLDkuMiw5LjIsOS4yczkuMi00LjEsOS4yLTkuMkMtOTk1LjgtNTguMi05OTkuOS02Mi4zLTEwMDUtNjIuM3oKCQkgTS0xMDA1LTQ4LjVjLTIuNiwwLTQuNi0yLjEtNC42LTQuNmMwLTIuNiwyLjEtNC42LDQuNi00LjZjMi42LDAsNC42LDIuMSw0LjYsNC42Qy0xMDAwLjMtNTAuNi0xMDAyLjQtNDguNS0xMDA1LTQ4LjV6Ii8+Cgk8ZyBjbGFzcz0ic3QxIj4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYxNi4xLTE0Ni42di0zMWgtMS4zdjE0LjF2Mi42djEuM3YyLjZ2MTQuMWgwLjdDLTYxNi43LTE0NC4yLTYxNi41LTE0NS41LTYxNi4xLTE0Ni42eiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjEzLjQtMTQ5LjF2LTI4LjVoLTEuM3YyOS43Qy02MTQuMy0xNDguNS02MTMuOS0xNDguOS02MTMuNC0xNDkuMXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyNS4xLTE1NC41aDMxdjEuM2gtMTQuMWgtMi42aC0xLjNoLTIuNmgtMTQuMXYtMC43Qy02MjcuNC0xNTMuOC02MjYuMS0xNTQuMS02MjUuMS0xNTQuNXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyMi42LTE1Ny4xaDI4LjV2MS4zaC0yOS43Qy02MjMuMi0xNTYuMi02MjIuOC0xNTYuNi02MjIuNi0xNTcuMXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q1IiBkPSJNLTYyMS4xLTE2MWMwLDItMC43LDMuOC0yLDUuMmgtMmMxLjYtMS4yLDIuNi0zLjEsMi42LTUuMmMwLTMuNi0yLjktNi41LTYuNS02LjVzLTYuNSwyLjktNi41LDYuNQoJCQlzMi45LDYuNSw2LjUsNi41bDAsMGg0LjRjLTEuMywwLjktMi44LDEuMy00LjQsMS4zYy00LjMsMC03LjktMy41LTcuOS03LjljMC00LjMsMy41LTcuOSw3LjktNy45CgkJCUMtNjI0LjYtMTY4LjktNjIxLjEtMTY1LjMtNjIxLjEtMTYxeiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjE0LjEtMTkyLjFjLTIwLjcsMC0zNy41LDE2LjgtMzcuNSwzNy41czE2LjgsMzcuNSwzNy41LDM3LjVzMzcuNS0xNi44LDM3LjUtMzcuNQoJCQlTLTU5My40LTE5Mi4xLTYxNC4xLTE5Mi4xeiBNLTU3OS0xNTQuNWMwLDE5LjQtMTUuNywzNS0zNSwzNWMtMTkuNCwwLTM1LTE1LjctMzUtMzVjMC0xOS40LDE1LjctMzUsMzUtMzUKCQkJQy01OTQuNy0xODkuNS01NzktMTczLjgtNTc5LTE1NC41eiIvPgoJCTxwYXRoIGNsYXNzPSJzdDUiIGQ9Ik0tNjE0LjEtMTg4LjJjLTE4LjYsMC0zMy42LDE1LTMzLjYsMzMuNnMxNSwzMy42LDMzLjYsMzMuNnMzMy42LTE1LDMzLjYtMzMuNlMtNTk1LjYtMTg4LjItNjE0LjEtMTg4LjJ6CgkJCSBNLTU4Mi43LTE1NC41YzAsMTcuMy0xNC4xLDMxLjQtMzEuNCwzMS40Yy0xNy4zLDAtMzEuNC0xNC4xLTMxLjQtMzEuNHMxNC4xLTMxLjQsMzEuNC0zMS40CgkJCUMtNTk2LjctMTg1LjktNTgyLjctMTcxLjgtNTgyLjctMTU0LjV6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS02MDkuNS0xNTEuOWMtMi4zLDAtNC40LDAuOS02LDIuM3YyLjNjMC4zLTAuMywwLjUtMC42LDAuOC0wLjl2MS42YzEuMi0xLjYsMy4xLTIuNiw1LjItMi42CgkJCWMzLjYsMCw2LjUsMi45LDYuNSw2LjVzLTIuOSw2LjUtNi41LDYuNXMtNi41LTIuOS02LjUtNi41bDAsMHYtNC40Yy0wLjUsMC43LTAuOCwxLjUtMS4xLDIuM3YtM2MtMSwxLjUtMS42LDMuMi0xLjYsNS4xCgkJCWMwLDUsNC4xLDkuMSw5LjEsOS4xczkuMS00LjEsOS4xLTkuMUMtNjAwLjQtMTQ3LjgtNjA0LjUtMTUxLjktNjA5LjUtMTUxLjl6Ii8+CgkJPHBhdGggY2xhc3M9InN0NSIgZD0iTS02MDkuNS0xNDcuOWMtMi44LDAtNS4xLDIuMy01LjEsNS4xYzAsMi44LDIuMyw1LjEsNS4xLDUuMXM1LjEtMi4zLDUuMS01LjEKCQkJQy02MDQuNC0xNDUuNi02MDYuNy0xNDcuOS02MDkuNS0xNDcuOXogTS02MDkuNS0xNDAuMWMtMS40LDAtMi42LTEuMi0yLjYtMi42czEuMi0yLjYsMi42LTIuNmMxLjQsMCwyLjYsMS4yLDIuNiwyLjYKCQkJQy02MDYuOS0xNDEuMy02MDguMS0xNDAuMS02MDkuNS0xNDAuMXoiLz4KCQk8cmVjdCB4PSItNjE4IiB5PSItMTU0LjkiIGNsYXNzPSJzdDciIHdpZHRoPSIyLjYiIGhlaWdodD0iMTkuMSIvPgoJPC9nPgo8L2c+CjxnPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI4Mi4yLDU0LjRjMCwxMC4zLDguMSwxOC40LDE4LjQsMTguNGMxMi4zLDAsMjIuMyw5LjksMjIuMywyMi4ycy0xMCwyMi4zLTIyLjMsMjIuM0gyNzF2Ny42aDI5LjcKCQljMTYuNSwwLDI5LjgtMTMuNCwyOS44LTI5LjhjMC04LTMuMS0xNS41LTguNy0yMS4xYy01LjYtNS42LTEzLjEtOC42LTIxLjEtOC42Yy02LDAtMTAuOS00LjktMTAuOS0xMC45YzAtNi4xLDQuOS0xMSwxMS0xMWgyOS43CgkJVjM2aC0yOS43QzI5MC42LDM1LjgsMjgyLjIsNDQuMSwyODIuMiw1NC40eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI3MSw1NC40YzAsOCwzLjEsMTUuNSw4LjcsMjEuMWM1LjYsNS42LDEzLjEsOC42LDIxLjEsOC42YzYsMC4xLDEwLjksNSwxMC45LDEwLjljMCw2LjEtNC45LDExLTExLDExSDI3MQoJCXY3LjVoMjkuN2MxMC4yLDAsMTguNi04LjMsMTguNi0xOC42YzAtMTAtOC4zLTE4LjMtMTguNC0xOC40aC0wLjFjLTEyLjMsMC0yMi4zLTkuOS0yMi4zLTIyLjJzMTAtMjIuMywyMi4zLTIyLjNoMjkuN3YtNy41aC0yOS43CgkJQzI4NC4zLDI0LjUsMjcxLDM3LjksMjcxLDU0LjR6Ii8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjMzNi43LDQzLjMgMzY4LjEsNDMuMyAzNjguMSwxMjQuOCAzNzUuNiwxMjQuOCAzNzUuNiw0My4zIDM3OS4zLDQzLjMgMzc5LjMsMTI0LjggMzg2LjksMTI0LjggCgkJMzg2LjksNDMuMyA0MTguMiw0My4zIDQxOC4yLDM1LjggMzM2LjcsMzUuOCAJIi8+Cgk8cmVjdCB4PSIzMzYuNyIgeT0iMjQuNSIgY2xhc3M9InN0OCIgd2lkdGg9IjgxLjUiIGhlaWdodD0iNy41Ii8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjQzNS43LDY1LjIgNDMyLDY1LjIgNDMyLDI0LjUgNDI0LjQsMjQuNSA0MjQuNCw3Mi44IDQzNS43LDcyLjggNDM1LjcsNzYuNSA0MjQuNCw3Ni41IDQyNC40LDEyNC44IAoJCTQzMiwxMjQuOCA0MzIsODQuMSA0MzUuNyw4NC4xIDQzNS43LDEyNC44IDQ0My4zLDEyNC44IDQ0My4zLDI0LjUgNDM1LjcsMjQuNSAJIi8+Cgk8cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjQ0OS41LDQzLjMgNDgwLjgsNDMuMyA0ODAuOCwxMjQuOCA0ODguNCwxMjQuOCA0ODguNCw0My4zIDQ5Mi4xLDQzLjMgNDkyLjEsMTI0LjggNDk5LjcsMTI0LjggCgkJNDk5LjcsNDMuMyA1MzEsNDMuMyA1MzEsMzUuOCA0NDkuNSwzNS44IAkiLz4KCTxyZWN0IHg9IjQ0OS41IiB5PSIyNC41IiBjbGFzcz0ic3Q4IiB3aWR0aD0iODEuNSIgaGVpZ2h0PSI3LjUiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik02MTMuNiw0Ni44bDUuMy01LjNsLTIuMi0yLjJjLTkuNS05LjUtMjItMTQuNy0zNS41LTE0LjdjLTEzLjQsMC0yNiw1LjItMzUuNCwxNC43CgkJYy05LjUsOS40LTE0LjcsMjItMTQuNywzNS40czUuMiwyNiwxNC43LDM1LjRjOS41LDkuNSwyMiwxNC43LDM1LjQsMTQuN2MxMy40LDAsMjYtNS4yLDM1LjUtMTQuN2wyLjItMi4ybC01LjMtNS4zbC0yLjIsMi4yCgkJYy04LDgtMTguNywxMi40LTMwLjEsMTIuNGMtMTEuNCwwLTIyLjEtNC40LTMwLjEtMTIuNHMtMTIuNC0xOC43LTEyLjQtMzAuMWMwLTExLjQsNC40LTIyLjEsMTIuNC0zMC4xczE4LjctMTIuNCwzMC4xLTEyLjQKCQljMTEuNCwwLDIyLjEsNC40LDMwLjEsMTIuNEw2MTMuNiw0Ni44eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTU4MS4yLDQzLjNjOC4zLDAsMTYuMiwzLjMsMjIuMSw5LjJsMi4yLDIuMmw1LjUtNS41bC0yLjItMi4yYy03LjMtNy4zLTE3LjEtMTEuNC0yNy41LTExLjQKCQljLTEwLjQsMC0yMC4yLDQtMjcuNSwxMS40Yy03LjMsNy4zLTExLjQsMTcuMS0xMS40LDI3LjVzNCwyMC4yLDExLjQsMjcuNWM3LjMsNy4zLDE3LjEsMTEuMywyNy41LDExLjNjMTAuNCwwLDIwLjItNCwyNy41LTExLjMKCQlsMi4yLTIuMmwtNS41LTUuNWwtMi4yLDIuMmMtNS45LDUuOS0xMy43LDkuMi0yMi4xLDkuMmMtOC4zLDAtMTYuMi0zLjMtMjIuMS05LjJjLTUuOS01LjktOS4yLTEzLjctOS4yLTIyLjEKCQljMC04LjMsMy4zLTE2LjIsOS4yLTIyLjFDNTY1LDQ2LjYsNTcyLjksNDMuMyw1ODEuMiw0My4zeiIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI2NzAuOCw2NS4yIDY0Mi42LDY1LjIgNjQyLjYsMjQuNSA2MzUuMSwyNC41IDYzNS4xLDY1LjIgNjMxLjQsNjUuMiA2MzEuNCwyNC41IDYyMy44LDI0LjUgCgkJNjIzLjgsNzIuOCA2NzAuOCw3Mi44IDY3MC44LDc2LjUgNjIzLjgsNzYuNSA2MjMuOCwxMjQuOCA2MzEuNCwxMjQuOCA2MzEuNCw4NC4xIDYzNS4xLDg0LjEgNjM1LjEsMTI0LjggNjQyLjYsMTI0LjggNjQyLjYsODQuMSAKCQk2NzAuOCw4NC4xIDY3MC44LDEyNC44IDY3OC40LDEyNC44IDY3OC40LDI0LjUgNjcwLjgsMjQuNSAJIi8+Cgk8cmVjdCB4PSI2ODIuMSIgeT0iMjQuNSIgY2xhc3M9InN0OCIgd2lkdGg9IjcuNSIgaGVpZ2h0PSIxMDAuMyIvPgoJPHJlY3QgeD0iNzI3LjIiIHk9IjI0LjUiIGNsYXNzPSJzdDgiIHdpZHRoPSI4MS41IiBoZWlnaHQ9IjcuNSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI3MjcuMiw0My4zIDc1OC41LDQzLjMgNzU4LjUsMTI0LjggNzY2LjEsMTI0LjggNzY2LjEsNDMuMyA3NjkuOCw0My4zIDc2OS44LDEyNC44IDc3Ny4zLDEyNC44IAoJCTc3Ny4zLDQzLjMgODA4LjcsNDMuMyA4MDguNywzNS44IDcyNy4yLDM1LjggCSIvPgoJPHJlY3QgeD0iOTQ2LjYiIHk9IjI0LjUiIGNsYXNzPSJzdDgiIHdpZHRoPSI3MC44IiBoZWlnaHQ9IjcuNSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSI5NDYuNiwxMjQuOCA5NTQuMSwxMjQuOCA5NTQuMSw0My4zIDk1Ny45LDQzLjMgOTU3LjksMTI0LjggOTY1LjQsMTI0LjggOTY1LjQsODQuMSAxMDA2LjEsODQuMSAKCQkxMDA2LjEsNzYuNSA5NjUuNCw3Ni41IDk2NS40LDcyLjggMTAwNi4xLDcyLjggMTAwNi4xLDY1LjIgOTY1LjQsNjUuMiA5NjUuNCw0My4zIDEwMTcuNCw0My4zIDEwMTcuNCwzNS44IDk0Ni42LDM1LjggCSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSIxMDM0LjksNjUuMiAxMDMxLjIsNjUuMiAxMDMxLjIsMjQuNSAxMDIzLjcsMjQuNSAxMDIzLjcsNzIuOCAxMDM0LjksNzIuOCAxMDM0LjksNzYuNSAxMDIzLjcsNzYuNSAKCQkxMDIzLjcsMTI0LjggMTAzMS4yLDEyNC44IDEwMzEuMiw4NC4xIDEwMzQuOSw4NC4xIDEwMzQuOSwxMjQuOCAxMDQyLjUsMTI0LjggMTA0Mi41LDI0LjUgMTAzNC45LDI0LjUgCSIvPgoJPHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSIxMDQ4LjcsNDMuMyAxMDgwLjEsNDMuMyAxMDgwLjEsMTI0LjggMTA4Ny42LDEyNC44IDEwODcuNiw0My4zIDEwOTEuMyw0My4zIDEwOTEuMywxMjQuOCAKCQkxMDk4LjksMTI0LjggMTA5OC45LDQzLjMgMTEzMC4yLDQzLjMgMTEzMC4yLDM1LjggMTA0OC43LDM1LjggCSIvPgoJPHJlY3QgeD0iMTA0OC43IiB5PSIyNC41IiBjbGFzcz0ic3Q4IiB3aWR0aD0iODEuNSIgaGVpZ2h0PSI3LjUiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04OTguMiw0My4xbC0yLjItMi43bC0xMy4xLDEzLjJjNSw1LjYsOCwxMi45LDgsMjFjMCwxNy41LTE0LjIsMzEuNy0zMS43LDMxLjdzLTMxLjctMTQuMi0zMS43LTMxLjcKCQlzMTQuMi0zMS43LDMxLjctMzEuN2M4LjEsMCwxNS40LDMsMjEsOGwxMy4yLTEzLjJsLTIuNy0yLjJjLTguOC03LjEtMjAtMTEuMS0zMS40LTExLjFjLTEzLjQsMC0yNiw1LjItMzUuNSwxNC43CgkJYy05LjUsOS40LTE0LjcsMjItMTQuNywzNS40czUuMiwyNiwxNC43LDM1LjRjOS41LDkuNSwyMiwxNC43LDM1LjQsMTQuN3MyNi01LjIsMzUuNC0xNC43YzguOC04LjgsMTMuOS0yMC40LDE0LjYtMzIuOQoJCUM5MDkuOSw2NC43LDkwNiw1Mi43LDg5OC4yLDQzLjF6IE04ODkuMywxMDQuN2MtOCw4LjEtMTguNywxMi41LTMwLjEsMTIuNWMtMTEuNCwwLTIyLjEtNC40LTMwLjEtMTIuNWMtOC4xLTgtMTIuNS0xOC43LTEyLjUtMzAuMQoJCWMwLTExLjQsNC40LTIyLjEsMTIuNS0zMC4xYzgtOCwxOC43LTEyLjQsMzAtMTIuNGM4LDAsMTYsMi4zLDIyLjgsNi42bC0yLjgsMi43Yy02LTMuNy0xMi45LTUuNi0yMC01LjZjLTEwLjQsMC0yMC4xLDQtMjcuNCwxMS40CgkJYy0xNS4xLDE1LjEtMTUuMSwzOS44LDAsNTQuOWM3LjMsNy4zLDE3LjEsMTEuNCwyNy41LDExLjRzMjAuMi00LDI3LjUtMTEuNGMxMi43LTEyLjcsMTQuOS0zMi4yLDUuOC00Ny40bDIuNy0yLjgKCQlDOTA1LjYsNjguNSw5MDMuNCw5MC42LDg4OS4zLDEwNC43eiIvPgo8L2c+CjxnPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTI5Ny40LDE5MS44Yy0wLjIsMC4zLTAuNCwwLjUtMC42LDAuN2MtMC4yLDAuMi0wLjUsMC4yLTAuOCwwLjJjLTAuMywwLTAuNy0wLjItMS4yLTAuNXMtMS0wLjctMS43LTEuMgoJCWMtMC43LTAuNC0xLjUtMC44LTIuNS0xLjFzLTIuMi0wLjUtMy42LTAuNWMtMS4zLDAtMi41LDAuMi0zLjUsMC41Yy0xLDAuNC0xLjksMC44LTIuNSwxLjVjLTAuNywwLjYtMS4yLDEuMy0xLjYsMi4xCgkJYy0wLjMsMC44LTAuNSwxLjctMC41LDIuN2MwLDEuMiwwLjMsMi4yLDAuOSwzYzAuNiwwLjgsMS40LDEuNSwyLjQsMi4xczIuMSwxLjEsMy40LDEuNWMxLjIsMC40LDIuNSwwLjgsMy45LDEuMwoJCWMxLjMsMC41LDIuNiwxLDMuOSwxLjVjMS4yLDAuNiwyLjQsMS4zLDMuNCwyLjFjMSwwLjksMS44LDEuOSwyLjQsMy4xYzAuNiwxLjIsMC45LDIuOCwwLjksNC42YzAsMS45LTAuMywzLjctMSw1LjQKCQljLTAuNywxLjctMS42LDMuMS0yLjksNC40Yy0xLjMsMS4yLTIuOCwyLjItNC42LDIuOWMtMS44LDAuNy0zLjksMS4xLTYuMiwxLjFjLTIuOCwwLTUuNC0wLjUtNy43LTEuNWMtMi4zLTEtNC4zLTIuNC02LTQuMgoJCWwxLjctMi44YzAuMi0wLjIsMC40LTAuNCwwLjYtMC42YzAuMi0wLjIsMC41LTAuMiwwLjgtMC4yYzAuNCwwLDAuOSwwLjIsMS41LDAuN2MwLjUsMC41LDEuMiwxLDIuMSwxLjVjMC44LDAuNSwxLjgsMS4xLDMsMS41CgkJYzEuMiwwLjUsMi42LDAuNyw0LjMsMC43YzEuNCwwLDIuNy0wLjIsMy44LTAuNmMxLjEtMC40LDItMC45LDIuOC0xLjZjMC44LTAuNywxLjQtMS41LDEuOC0yLjVzMC42LTIuMSwwLjYtMy4zCgkJYzAtMS4zLTAuMy0yLjQtMC45LTMuM2MtMC42LTAuOC0xLjQtMS42LTIuNC0yLjFjLTEtMC42LTIuMS0xLjEtMy4zLTEuNWMtMS4yLTAuNC0yLjUtMC44LTMuOS0xLjJjLTEuMy0wLjQtMi42LTAuOS0zLjktMS41CgkJYy0xLjItMC42LTIuNC0xLjMtMy4zLTIuMWMtMS0wLjktMS44LTItMi40LTMuM2MtMC42LTEuMy0wLjktMi45LTAuOS00LjljMC0xLjYsMC4zLTMsMC45LTQuNWMwLjYtMS40LDEuNS0yLjcsMi42LTMuOQoJCWMxLjEtMS4xLDIuNS0yLDQuMi0yLjdjMS43LTAuNywzLjYtMSw1LjgtMWMyLjQsMCw0LjcsMC40LDYuNywxLjJzMy44LDEuOSw1LjMsMy40TDI5Ny40LDE5MS44eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTMyOS42LDIyOS4yYy0yLjQsMC00LjMtMC43LTUuNi0yLjFjLTEuMy0xLjQtMi0zLjMtMi01Ljl2LTE4LjloLTMuN2MtMC4zLDAtMC42LTAuMS0wLjgtMC4zCgkJcy0wLjMtMC41LTAuMy0wLjl2LTIuMmw1LjEtMC42bDEuMi05LjZjMC0wLjMsMC4yLTAuNiwwLjQtMC43YzAuMi0wLjIsMC41LTAuMywwLjktMC4zaDIuN3YxMC43aDguOXYzLjloLTguOXYxOC42CgkJYzAsMS4zLDAuMywyLjMsMC45LDIuOWMwLjYsMC42LDEuNSwxLDIuNSwxYzAuNiwwLDEuMS0wLjEsMS41LTAuMmMwLjQtMC4yLDAuOC0wLjMsMS4xLTAuNWMwLjMtMC4yLDAuNi0wLjMsMC44LTAuNQoJCWMwLjItMC4yLDAuNC0wLjIsMC42LTAuMmMwLjMsMCwwLjUsMC4yLDAuOCwwLjVsMS42LDIuNmMtMC45LDAuOS0yLjEsMS42LTMuNCwyLjFDMzMyLjQsMjI5LDMzMSwyMjkuMiwzMjkuNiwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0zNjQsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVjLTAuMiwwLjUtMC41LDAuOS0wLjksMS4yYy0wLjQsMC40LTAuOCwwLjYtMS4yLDAuOGMtMC41LDAuMi0xLDAuMy0xLjUsMC4zCgkJcy0xLTAuMS0xLjUtMC4zcy0wLjktMC41LTEuMi0wLjhjLTAuNC0wLjQtMC42LTAuOC0wLjgtMS4yYy0wLjItMC41LTAuMy0xLTAuMy0xLjVzMC4xLTEsMC4zLTEuNWMwLjItMC41LDAuNS0wLjksMC44LTEuMgoJCWMwLjQtMC40LDAuOC0wLjYsMS4yLTAuOGMwLjUtMC4yLDAuOS0wLjMsMS41LTAuM2MwLjUsMCwxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUMzNjMuOSwxODcsMzY0LDE4Ny41LDM2NCwxODh6IE0zNjIuNywxOTcuOHYzMWgtNS40di0zMUgzNjIuN3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0zOTUuNCwyMjkuMmMtMi40LDAtNC4zLTAuNy01LjYtMi4xYy0xLjMtMS40LTItMy4zLTItNS45di0xOC45aC0zLjdjLTAuMywwLTAuNi0wLjEtMC44LTAuMwoJCWMtMC4yLTAuMi0wLjMtMC41LTAuMy0wLjl2LTIuMmw1LjEtMC42bDEuMy05LjZjMC0wLjMsMC4yLTAuNiwwLjQtMC43YzAuMi0wLjIsMC41LTAuMywwLjktMC4zaDIuN3YxMC43aDguOXYzLjloLTguOXYxOC42CgkJYzAsMS4zLDAuMywyLjMsMSwyLjljMC42LDAuNiwxLjQsMSwyLjQsMWMwLjYsMCwxLjEtMC4xLDEuNS0wLjJjMC40LTAuMiwwLjgtMC4zLDEuMS0wLjVjMC4zLTAuMiwwLjYtMC4zLDAuOC0wLjUKCQljMC4yLTAuMiwwLjQtMC4yLDAuNi0wLjJjMC4zLDAsMC41LDAuMiwwLjgsMC41bDEuNiwyLjZjLTAuOSwwLjktMi4xLDEuNi0zLjQsMi4xQzM5OC4yLDIyOSwzOTYuOCwyMjkuMiwzOTUuNCwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik00NDMuNiwyMDMuM2MtMC4yLDAuMi0wLjMsMC40LTAuNSwwLjVjLTAuMiwwLjEtMC40LDAuMi0wLjcsMC4yYy0wLjMsMC0wLjYtMC4xLTEtMC40CgkJYy0wLjQtMC4zLTAuOC0wLjUtMS40LTAuOHMtMS4yLTAuNi0yLTAuOGMtMC44LTAuMy0xLjctMC40LTIuOS0wLjRjLTEuNSwwLTIuOCwwLjMtNCwwLjhjLTEuMiwwLjUtMi4xLDEuMy0yLjksMi4zCgkJcy0xLjQsMi4yLTEuOCwzLjdzLTAuNiwzLjEtMC42LDQuOWMwLDEuOSwwLjIsMy41LDAuNiw1YzAuNCwxLjUsMSwyLjcsMS44LDMuN2MwLjgsMSwxLjcsMS43LDIuOCwyLjNjMS4xLDAuNSwyLjQsMC44LDMuNywwLjgKCQljMS4zLDAsMi40LTAuMiwzLjMtMC41YzAuOS0wLjMsMS42LTAuNywyLjEtMS4xYzAuNi0wLjQsMS0wLjcsMS40LTEuMWMwLjQtMC4zLDAuNy0wLjUsMS4xLTAuNWMwLjUsMCwwLjgsMC4yLDEsMC41bDEuNSwyCgkJYy0xLjMsMS42LTMsMi45LTUsMy42Yy0yLDAuOC00LjEsMS4xLTYuNCwxLjFjLTEuOSwwLTMuNy0wLjQtNS40LTEuMWMtMS43LTAuNy0zLjEtMS43LTQuMy0zLjFjLTEuMi0xLjQtMi4yLTMtMi45LTUKCQljLTAuNy0yLTEuMS00LjItMS4xLTYuN2MwLTIuMywwLjMtNC40LDEtNi40YzAuNi0yLDEuNi0zLjYsMi44LTUuMWMxLjItMS40LDIuOC0yLjUsNC42LTMuM2MxLjgtMC44LDMuOS0xLjIsNi4yLTEuMgoJCWMyLjIsMCw0LjEsMC4zLDUuNywxLjFjMS43LDAuNywzLjEsMS43LDQuNCwzTDQ0My42LDIwMy4zeiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTQ2NC43LDIyOC43di00NWg1LjR2MTguMmMxLjMtMS40LDIuOC0yLjUsNC40LTMuNGMxLjYtMC44LDMuNS0xLjMsNS42LTEuM2MxLjcsMCwzLjIsMC4zLDQuNSwwLjgKCQljMS4zLDAuNiwyLjQsMS4zLDMuMiwyLjRjMC45LDEsMS41LDIuMywyLDMuN2MwLjQsMS41LDAuNywzLDAuNyw0Ljh2MTkuN2gtNS40di0xOS43YzAtMi4zLTAuNS00LjItMS42LTUuNAoJCWMtMS4xLTEuMy0yLjctMS45LTQuOS0xLjljLTEuNiwwLTMuMSwwLjQtNC41LDEuMnMtMi43LDEuOC0zLjksMy4xdjIyLjhMNDY0LjcsMjI4LjdMNDY0LjcsMjI4Ljd6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNTE5LjcsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVzLTAuNSwwLjktMC45LDEuMmMtMC40LDAuNC0wLjgsMC42LTEuMiwwLjhjLTAuNSwwLjItMSwwLjMtMS41LDAuMwoJCXMtMS0wLjEtMS41LTAuM3MtMC45LTAuNS0xLjItMC44Yy0wLjMtMC40LTAuNi0wLjgtMC44LTEuMmMtMC4yLTAuNS0wLjMtMS0wLjMtMS41czAuMS0xLDAuMy0xLjVzMC41LTAuOSwwLjgtMS4yCgkJYzAuNC0wLjQsMC44LTAuNiwxLjItMC44YzAuNS0wLjIsMS0wLjMsMS41LTAuM3MxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUM1MTkuNiwxODcsNTE5LjcsMTg3LjUsNTE5LjcsMTg4eiBNNTE4LjUsMTk3Ljh2MzFoLTUuNHYtMzFINTE4LjV6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNTQxLjcsMjI4Ljd2LTMxaDMuMmMwLjgsMCwxLjMsMC40LDEuNSwxLjFsMC40LDMuNGMxLjMtMS41LDIuOS0yLjcsNC41LTMuNmMxLjctMC45LDMuNi0xLjQsNS44LTEuNAoJCWMxLjcsMCwzLjIsMC4zLDQuNSwwLjhjMS4zLDAuNiwyLjQsMS4zLDMuMiwyLjRjMC45LDEsMS41LDIuMywyLDMuN2MwLjUsMS41LDAuNywzLDAuNyw0Ljh2MTkuN2gtNS40di0xOS43YzAtMi4zLTAuNS00LjItMS42LTUuNAoJCWMtMS4xLTEuMy0yLjctMS45LTQuOS0xLjljLTEuNiwwLTMuMSwwLjQtNC41LDEuMmMtMS40LDAuOC0yLjcsMS44LTMuOSwzLjF2MjIuOEw1NDEuNywyMjguN0w1NDEuNywyMjguN3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik01OTkuOCwxOTcuMmMxLjMsMCwyLjYsMC4yLDMuOCwwLjRjMS4yLDAuMywyLjIsMC43LDMuMiwxLjNoOC40djJjMCwwLjctMC40LDEuMS0xLjMsMS4zbC0zLjUsMC41CgkJYzAuNywxLjMsMSwyLjgsMSw0LjRjMCwxLjUtMC4zLDIuOS0wLjksNC4xYy0wLjYsMS4yLTEuNCwyLjMtMi40LDMuMnMtMi4yLDEuNi0zLjcsMmMtMS40LDAuNS0zLDAuNy00LjcsMC43CgkJYy0xLjUsMC0yLjgtMC4yLTQuMS0wLjVjLTAuNywwLjQtMS4xLDAuOS0xLjUsMS40Yy0wLjMsMC41LTAuNSwxLTAuNSwxLjRjMCwwLjgsMC4zLDEuMywwLjksMS43YzAuNiwwLjQsMS40LDAuNywyLjQsMC44CgkJYzEsMC4yLDIuMSwwLjMsMy4zLDAuM3MyLjUsMCwzLjgsMHMyLjYsMC4xLDMuOCwwLjNzMi40LDAuNiwzLjMsMS4xYzEsMC41LDEuOCwxLjIsMi40LDIuMWMwLjYsMC45LDAuOSwyLjEsMC45LDMuNQoJCWMwLDEuMy0wLjMsMi42LTEsMy45Yy0wLjcsMS4zLTEuNiwyLjQtMi45LDMuNGMtMS4yLDEtMi44LDEuOC00LjYsMi4zYy0xLjgsMC42LTMuOCwwLjktNi4xLDAuOWMtMi4zLDAtNC4yLTAuMi01LjktMC43CgkJYy0xLjctMC41LTMuMS0xLjEtNC4yLTEuOGMtMS4xLTAuNy0yLTEuNi0yLjUtMi42Yy0wLjYtMS0wLjgtMi0wLjgtMy4xYzAtMS41LDAuNS0yLjgsMS41LTMuOWMxLTEuMSwyLjMtMS45LDQtMi42CgkJYy0wLjktMC40LTEuNi0wLjktMi4xLTEuNmMtMC41LTAuNy0wLjgtMS42LTAuOC0yLjdjMC0wLjQsMC4xLTAuOSwwLjItMS40YzAuMi0wLjUsMC40LTAuOSwwLjctMS40czAuNy0wLjksMS4yLTEuMwoJCWMwLjUtMC40LDEuMS0wLjgsMS43LTEuMWMtMS41LTAuOS0yLjctMi0zLjYtMy40Yy0wLjktMS40LTEuMy0zLjEtMS4zLTVjMC0xLjUsMC4zLTIuOSwwLjktNC4xYzAuNi0xLjIsMS40LTIuMywyLjQtMy4yCgkJczIuMy0xLjUsMy43LTJDNTk2LjYsMTk3LjUsNTk4LjEsMTk3LjIsNTk5LjgsMTk3LjJ6IE02MDkuNSwyMzAuM2MwLTAuOC0wLjItMS40LTAuNi0xLjljLTAuNC0wLjUtMS0wLjgtMS43LTEuMXMtMS42LTAuNC0yLjUtMC42CgkJYy0xLTAuMS0yLTAuMi0zLTAuMmMtMS4xLDAtMi4xLDAtMy4yLDBjLTEuMSwwLTIuMS0wLjEtMy4xLTAuNGMtMS4yLDAuNi0yLjEsMS4yLTIuOCwyYy0wLjcsMC44LTEuMSwxLjctMS4xLDIuOAoJCWMwLDAuNywwLjIsMS4zLDAuNSwyYzAuMywwLjYsMC45LDEuMSwxLjYsMS42YzAuNywwLjQsMS43LDAuOCwyLjgsMWMxLjEsMC4zLDIuNCwwLjQsMy45LDAuNHMyLjgtMC4xLDMuOS0wLjQKCQljMS4yLTAuMywyLjEtMC43LDMtMS4yYzAuOC0wLjUsMS40LTEuMSwxLjgtMS44QzYwOS4zLDIzMS45LDYwOS41LDIzMS4xLDYwOS41LDIzMC4zeiBNNTk5LjgsMjEzLjZjMS4xLDAsMi4xLTAuMiwyLjktMC41CgkJczEuNi0wLjcsMi4xLTEuM2MwLjYtMC41LDEtMS4yLDEuMy0yczAuNC0xLjYsMC40LTIuNWMwLTEuOS0wLjYtMy40LTEuNy00LjVjLTEuMi0xLjEtMi44LTEuNy01LTEuN3MtMy45LDAuNi01LDEuNwoJCWMtMS4xLDEuMS0xLjcsMi42LTEuNyw0LjVjMCwwLjksMC4yLDEuOCwwLjQsMi41YzAuMywwLjgsMC43LDEuNCwxLjMsMnMxLjMsMSwyLjEsMS4zQzU5Ny44LDIxMy40LDU5OC44LDIxMy42LDU5OS44LDIxMy42eiIvPgoJPHBhdGggY2xhc3M9InN0OCIgZD0iTTY3NS41LDE4NC40YzEuNiwwLDMuMSwwLjMsNC40LDAuOHMyLjUsMS4yLDMuNCwyLjFjMSwwLjksMS43LDEuOSwyLjMsM3MwLjksMi4zLDEsMy41bC0zLjQsMC43CgkJYy0wLjEsMC0wLjIsMC0wLjMsMGMtMC4zLDAtMC41LTAuMS0wLjgtMC4yYy0wLjItMC4xLTAuNC0wLjQtMC41LTAuOGMtMC4xLTAuNS0wLjQtMS4xLTAuNy0xLjZjLTAuMy0wLjYtMC43LTEuMS0xLjItMS42CgkJcy0xLjEtMC45LTEuOC0xLjJzLTEuNS0wLjUtMi41LTAuNXMtMS45LDAuMi0yLjcsMC41Yy0wLjgsMC4zLTEuNSwwLjgtMi4xLDEuNGMtMC42LDAuNi0xLDEuMy0xLjMsMi4xcy0wLjUsMS42LTAuNSwyLjUKCQljMCwwLjcsMC4xLDEuNCwwLjMsMi4xYzAuMiwwLjcsMC40LDEuMywwLjgsMmMwLjMsMC43LDAuOCwxLjMsMS4zLDJjMC42LDAuNywxLjIsMS40LDIsMi4ybDEyLjYsMTIuOGMwLjgtMS40LDEuNC0yLjgsMS45LTQuMwoJCXMwLjgtMywwLjktNC41YzAtMC40LDAuMi0wLjcsMC40LTAuOXMwLjUtMC4zLDAuOS0wLjNoMy40YzAsMi4zLTAuNCw0LjYtMS4xLDYuOWMtMC43LDIuMy0xLjcsNC40LTMuMSw2LjRsOS4yLDkuM2gtNS40CgkJYy0wLjYsMC0xLjEtMC4xLTEuNC0wLjJjLTAuNC0wLjEtMC44LTAuNC0xLjItMC45bC00LjQtNC40Yy0xLjksMS45LTQuMSwzLjMtNi42LDQuNGMtMi41LDEuMS01LjIsMS42LTguMiwxLjYKCQljLTEuNiwwLTMuMi0wLjMtNC44LTAuOGMtMS42LTAuNi0zLTEuNC00LjItMi40Yy0xLjItMS4xLTIuMi0yLjMtMy0zLjhzLTEuMS0zLjItMS4xLTUuMWMwLTEuNCwwLjItMi44LDAuNy00CgkJYzAuNS0xLjMsMS4xLTIuNSwyLTMuNWMwLjgtMS4xLDEuOC0yLDMtMi45czIuNC0xLjYsMy44LTIuMmMtMS4yLTEuNi0yLjItMy4xLTIuNy00LjZjLTAuNi0xLjUtMC45LTMtMC45LTQuNgoJCWMwLTEuNSwwLjMtMi45LDAuOC00LjJzMS4zLTIuNCwyLjMtMy40czIuMy0xLjcsMy43LTIuM0M2NzIuMSwxODQuNyw2NzMuNywxODQuNCw2NzUuNSwxODQuNHogTTY2My40LDIxNi42YzAsMS4zLDAuMywyLjUsMC43LDMuNQoJCWMwLjUsMSwxLjEsMS45LDEuOSwyLjZjMC44LDAuNywxLjcsMS4yLDIuNywxLjZjMSwwLjQsMi4xLDAuNSwzLjEsMC41YzIuMywwLDQuMy0wLjQsNi4xLTEuMmMxLjgtMC44LDMuNC0xLjksNC44LTMuM2wtMTIuOS0xMwoJCWMtMi4yLDEuMi0zLjgsMi41LTQuOSw0LjJDNjYzLjksMjEyLjksNjYzLjQsMjE0LjcsNjYzLjQsMjE2LjZ6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzc4LjgsMjI4LjdoLTQuNmMtMC41LDAtMS0wLjEtMS4zLTAuNGMtMC4zLTAuMy0wLjYtMC42LTAuNy0xbC00LjEtMTAuNmgtMTkuN2wtNC4xLDEwLjYKCQljLTAuMSwwLjQtMC40LDAuNy0wLjcsMXMtMC44LDAuNC0xLjMsMC40aC00LjZsMTcuNS00My44aDZMNzc4LjgsMjI4Ljd6IE03NTAuMSwyMTIuNWgxNi40bC02LjktMTcuOGMtMC40LTEuMS0wLjktMi41LTEuMy00LjEKCQljLTAuMiwwLjgtMC40LDEuNi0wLjcsMi4zYy0wLjIsMC43LTAuNCwxLjMtMC42LDEuOUw3NTAuMSwyMTIuNXoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04MDMuMiwxODMuN3Y0NWgtNS40di00NUg4MDMuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04MzUuOSwyMjkuMmMtMi40LDAtNC4zLTAuNy01LjYtMi4xYy0xLjMtMS40LTItMy4zLTItNS45di0xOC45aC0zLjdjLTAuMywwLTAuNi0wLjEtMC44LTAuMwoJCXMtMC4zLTAuNS0wLjMtMC45di0yLjJsNS4xLTAuNmwxLjMtOS42YzAtMC4zLDAuMi0wLjYsMC40LTAuN2MwLjItMC4yLDAuNS0wLjMsMC45LTAuM2gyLjd2MTAuN2g4Ljl2My45aC04Ljl2MTguNgoJCWMwLDEuMywwLjMsMi4zLDEsMi45YzAuNiwwLjYsMS40LDEsMi40LDFjMC42LDAsMS4xLTAuMSwxLjUtMC4yYzAuNC0wLjIsMC44LTAuMywxLjEtMC41czAuNi0wLjMsMC44LTAuNXMwLjQtMC4yLDAuNi0wLjIKCQljMC4zLDAsMC41LDAuMiwwLjgsMC41bDEuNiwyLjZjLTAuOSwwLjktMi4xLDEuNi0zLjQsMi4xQzgzOC43LDIyOSw4MzcuMywyMjkuMiw4MzUuOSwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik04NzUuMywxOTcuM2MxLjgsMCwzLjYsMC4zLDUuMSwwLjljMS42LDAuNiwyLjksMS41LDQuMSwyLjdjMS4xLDEuMiwyLDIuNiwyLjcsNC4zYzAuNiwxLjcsMSwzLjcsMSw1LjkKCQljMCwwLjktMC4xLDEuNC0wLjMsMS43cy0wLjUsMC40LTEsMC40aC0yMC42YzAsMiwwLjMsMy43LDAuOCw1LjFjMC41LDEuNCwxLjIsMi43LDIsMy42YzAuOSwxLDEuOSwxLjcsMy4xLDIuMgoJCWMxLjIsMC41LDIuNSwwLjcsNCwwLjdjMS40LDAsMi41LTAuMiwzLjUtMC41czEuOC0wLjcsMi41LTFjMC43LTAuNCwxLjMtMC43LDEuOC0xczAuOS0wLjUsMS4yLTAuNWMwLjQsMCwwLjgsMC4yLDEsMC41bDEuNSwyCgkJYy0wLjcsMC44LTEuNSwxLjUtMi40LDIuMXMtMS45LDEuMS0zLDEuNXMtMi4yLDAuNy0zLjMsMC45cy0yLjMsMC4zLTMuNCwwLjNjLTIuMSwwLTQuMS0wLjQtNS45LTEuMWMtMS44LTAuNy0zLjQtMS44LTQuNy0zLjIKCQlzLTIuMy0zLjEtMy4xLTUuMmMtMC43LTIuMS0xLjEtNC40LTEuMS03LjFjMC0yLjIsMC4zLTQuMiwxLTYuMWMwLjctMS45LDEuNi0zLjUsMi45LTQuOWMxLjItMS40LDIuOC0yLjUsNC42LTMuMgoJCUM4NzEsMTk3LjcsODczLDE5Ny4zLDg3NS4zLDE5Ny4zeiBNODc1LjQsMjAxLjNjLTIuNiwwLTQuNywwLjgtNi4yLDIuM3MtMi40LDMuNi0yLjgsNi4zaDE2LjhjMC0xLjMtMC4yLTIuNC0wLjUtMy41CgkJcy0wLjktMi0xLjUtMi43Yy0wLjctMC44LTEuNS0xLjQtMi41LTEuOEM4NzcuNywyMDEuNSw4NzYuNiwyMDEuMyw4NzUuNCwyMDEuM3oiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik05MDguNywyMjguN3YtMzFoMy4xYzAuNiwwLDEsMC4xLDEuMiwwLjNzMC40LDAuNiwwLjUsMS4ybDAuNCw0LjhjMS4xLTIuMiwyLjQtMy44LDMuOS01LjEKCQljMS42LTEuMiwzLjQtMS44LDUuNS0xLjhjMC45LDAsMS42LDAuMSwyLjMsMC4zczEuMywwLjUsMS45LDAuOGwtMC43LDQuMWMtMC4xLDAuNS0wLjUsMC44LTEsMC44Yy0wLjMsMC0wLjctMC4xLTEuMy0wLjMKCQlzLTEuNC0wLjMtMi41LTAuM2MtMS45LDAtMy41LDAuNi00LjgsMS42Yy0xLjMsMS4xLTIuMywyLjctMy4yLDQuOHYxOS43aC01LjNWMjI4Ljd6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNOTY4LjYsMjI4LjdoLTIuNGMtMC41LDAtMS0wLjEtMS4zLTAuM3MtMC41LTAuNS0wLjYtMWwtMC42LTIuOWMtMC44LDAuNy0xLjYsMS40LTIuNCwyCgkJYy0wLjgsMC42LTEuNiwxLjEtMi41LDEuNWMtMC44LDAuNC0xLjgsMC43LTIuNywwLjljLTEsMC4yLTIsMC4zLTMuMiwwLjNzLTIuMy0wLjItMy40LTAuNWMtMS4xLTAuMy0yLTAuOC0yLjctMS41CgkJYy0wLjgtMC43LTEuNC0xLjUtMS44LTIuNmMtMC41LTEtMC43LTIuMi0wLjctMy43YzAtMS4yLDAuMy0yLjQsMS0zLjVzMS44LTIuMSwzLjMtM3MzLjUtMS42LDUuOS0yLjJjMi40LTAuNiw1LjQtMC44LDguOS0wLjhWMjA5CgkJYzAtMi40LTAuNS00LjItMS42LTUuNWMtMS0xLjItMi41LTEuOS00LjYtMS45Yy0xLjMsMC0yLjQsMC4yLTMuMywwLjVjLTAuOSwwLjMtMS43LDAuNy0yLjQsMS4xYy0wLjcsMC40LTEuMiwwLjgtMS43LDEuMQoJCXMtMSwwLjUtMS40LDAuNXMtMC43LTAuMS0xLTAuM3MtMC41LTAuNC0wLjctMC43bC0xLTEuN2MxLjctMS43LDMuNi0yLjksNS41LTMuN2MyLTAuOCw0LjItMS4yLDYuNi0xLjJjMS43LDAsMy4zLDAuMyw0LjYsMC45CgkJYzEuMywwLjYsMi41LDEuNCwzLjQsMi40czEuNiwyLjIsMi4xLDMuN2MwLjUsMS40LDAuNywzLDAuNyw0LjhMOTY4LjYsMjI4LjdMOTY4LjYsMjI4Ljd6IE05NTQuNSwyMjUuNGMxLDAsMS44LTAuMSwyLjYtMC4zCgkJczEuNS0wLjUsMi4yLTAuOGMwLjctMC40LDEuNC0wLjgsMi0xLjNzMS4zLTEuMSwxLjktMS43di02LjRjLTIuNSwwLTQuNiwwLjItNi40LDAuNWMtMS43LDAuMy0zLjIsMC43LTQuMywxLjJzLTEuOSwxLjEtMi40LDEuOAoJCXMtMC43LDEuNS0wLjcsMi4zczAuMSwxLjUsMC40LDIuMWMwLjMsMC42LDAuNiwxLjEsMS4xLDEuNWMwLjQsMC40LDEsMC43LDEuNiwwLjhDOTUzLjEsMjI1LjMsOTUzLjgsMjI1LjQsOTU0LjUsMjI1LjR6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNOTk5LjksMjI5LjJjLTIuNCwwLTQuMy0wLjctNS42LTIuMWMtMS4zLTEuNC0yLTMuMy0yLTUuOXYtMTguOWgtMy43Yy0wLjMsMC0wLjYtMC4xLTAuOC0wLjMKCQlzLTAuMy0wLjUtMC4zLTAuOXYtMi4ybDUuMS0wLjZsMS4zLTkuNmMwLTAuMywwLjItMC42LDAuNC0wLjdjMC4yLTAuMiwwLjUtMC4zLDAuOS0wLjNoMi43djEwLjdoOC45djMuOWgtOC45djE4LjYKCQljMCwxLjMsMC4zLDIuMywxLDIuOWMwLjYsMC42LDEuNCwxLDIuNCwxYzAuNiwwLDEuMS0wLjEsMS41LTAuMmMwLjQtMC4yLDAuOC0wLjMsMS4xLTAuNXMwLjYtMC4zLDAuOC0wLjVzMC40LTAuMiwwLjYtMC4yCgkJYzAuMywwLDAuNSwwLjIsMC44LDAuNWwxLjYsMi42Yy0wLjksMC45LTIuMSwxLjYtMy40LDIuMUMxMDAyLjcsMjI5LDEwMDEuMywyMjkuMiw5OTkuOSwyMjkuMnoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0xMDM0LjMsMTg4YzAsMC41LTAuMSwxLTAuMywxLjVjLTAuMiwwLjUtMC41LDAuOS0wLjksMS4yYy0wLjQsMC40LTAuOCwwLjYtMS4yLDAuOGMtMC41LDAuMi0xLDAuMy0xLjUsMC4zCgkJcy0xLTAuMS0xLjUtMC4zcy0wLjktMC41LTEuMi0wLjhjLTAuNC0wLjQtMC42LTAuOC0wLjgtMS4yYy0wLjItMC41LTAuMy0xLTAuMy0xLjVzMC4xLTEsMC4zLTEuNWMwLjItMC41LDAuNS0wLjksMC44LTEuMgoJCWMwLjQtMC40LDAuOC0wLjYsMS4yLTAuOGMwLjUtMC4yLDAuOS0wLjMsMS41LTAuM2MwLjUsMCwxLDAuMSwxLjUsMC4zczAuOSwwLjUsMS4yLDAuOGMwLjQsMC40LDAuNiwwLjgsMC45LDEuMgoJCUMxMDM0LjIsMTg3LDEwMzQuMywxODcuNSwxMDM0LjMsMTg4eiBNMTAzMy4xLDE5Ny44djMxaC01LjR2LTMxSDEwMzMuMXoiLz4KCTxwYXRoIGNsYXNzPSJzdDgiIGQ9Ik0xMDY4LjksMTk3LjNjMi4zLDAsNC4zLDAuNCw2LjEsMS4xYzEuOCwwLjgsMy40LDEuOCw0LjYsMy4yYzEuMywxLjQsMi4zLDMuMSwyLjksNWMwLjcsMiwxLDQuMiwxLDYuNgoJCWMwLDIuNC0wLjMsNC42LTEsNi42Yy0wLjcsMi0xLjcsMy42LTIuOSw1Yy0xLjMsMS40LTIuOCwyLjUtNC42LDMuMmMtMS44LDAuNy0zLjksMS4xLTYuMSwxLjFjLTIuMywwLTQuMy0wLjQtNi4xLTEuMQoJCWMtMS44LTAuNy0zLjQtMS44LTQuNy0zLjJjLTEuMy0xLjQtMi4zLTMtMy01Yy0wLjctMi0xLTQuMi0xLTYuNmMwLTIuNCwwLjMtNC42LDEtNi42YzAuNy0yLDEuNy0zLjYsMy01YzEuMy0xLjQsMi44LTIuNSw0LjctMy4yCgkJQzEwNjQuNiwxOTcuNiwxMDY2LjYsMTk3LjMsMTA2OC45LDE5Ny4zeiBNMTA2OC45LDIyNC45YzMuMSwwLDUuMy0xLDYuOC0zLjFjMS41LTIsMi4zLTQuOSwyLjMtOC42YzAtMy43LTAuOC02LjYtMi4zLTguNgoJCWMtMS41LTIuMS0zLjgtMy4xLTYuOC0zLjFjLTEuNSwwLTIuOSwwLjMtNCwwLjhzLTIuMSwxLjMtMi45LDIuM3MtMS4zLDIuMi0xLjcsMy43cy0wLjYsMy4xLTAuNiw0LjljMCwxLjgsMC4yLDMuNSwwLjYsNC45CgkJYzAuNCwxLjUsMC45LDIuNywxLjcsMy43YzAuOCwxLDEuNywxLjcsMi45LDIuM0MxMDY2LDIyNC42LDEwNjcuMywyMjQuOSwxMDY4LjksMjI0Ljl6Ii8+Cgk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNMTEwNCwyMjguN3YtMzFoMy4yYzAuOCwwLDEuMywwLjQsMS41LDEuMWwwLjQsMy40YzEuMy0xLjUsMi45LTIuNyw0LjUtMy42YzEuNy0wLjksMy42LTEuNCw1LjgtMS40CgkJYzEuNywwLDMuMiwwLjMsNC41LDAuOGMxLjMsMC42LDIuNCwxLjMsMy4yLDIuNGMwLjksMSwxLjUsMi4zLDIsMy43YzAuNSwxLjUsMC43LDMsMC43LDQuOHYxOS43aC01LjR2LTE5LjdjMC0yLjMtMC41LTQuMi0xLjYtNS40CgkJYy0xLjEtMS4zLTIuNy0xLjktNC45LTEuOWMtMS42LDAtMy4xLDAuNC00LjUsMS4ycy0yLjcsMS44LTMuOSwzLjF2MjIuOEwxMTA0LDIyOC43TDExMDQsMjI4Ljd6Ii8+CjwvZz4KPGc+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTI0LjEsMjYuNWMtNTguNSwwLTEwNS44LDQ3LjQtMTA1LjgsMTA1LjhzNDcuNCwxMDUuOCwxMDUuOCwxMDUuOFMyMzAsMTkwLjksMjMwLDEzMi40CgkJCUMyMzAsNzQsMTgyLjYsMjYuNSwxMjQuMSwyNi41eiBNMjIzLjMsMTMyLjdjMCw1NC42LTQ0LjMsOTktOTksOTljLTU0LjYsMC05OS00NC4zLTk5LTk5YzAtNTQuNiw0NC4zLTk5LDk5LTk5CgkJCUMxNzksMzMuNywyMjMuMyw3OCwyMjMuMywxMzIuN3oiLz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTI0LjEsMzcuNmMtNTIuNCwwLTk0LjksNDIuNS05NC45LDk0LjlzNDIuNSw5NC45LDk0LjksOTQuOXM5NC45LTQyLjUsOTQuOS05NC45CgkJCUMyMTguOSw4MCwxNzYuNSwzNy42LDEyNC4xLDM3LjZ6IE0yMTMsMTMyLjdjMCw0OS0zOS43LDg4LjYtODguNyw4OC42cy04OC42LTM5LjctODguNi04OC42YzAtNDksMzkuNy04OC43LDg4LjYtODguNwoJCQlDMTczLjMsNDMuOSwyMTMsODMuNiwyMTMsMTMyLjd6Ii8+Cgk8L2c+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTM4LjcsMTYwLjdjLTYuOSwwLTEyLjUsNS42LTEyLjUsMTIuNWMwLDYuOSw1LjYsMTIuNSwxMi41LDEyLjVjNi45LDAsMTIuNS01LjYsMTIuNS0xMi41CgkJCUMxNTEuMSwxNjYuNCwxNDUuNSwxNjAuNywxMzguNywxNjAuN3ogTTEzOC43LDE3OS41Yy0zLjUsMC02LjMtMi44LTYuMy02LjNzMi44LTYuMyw2LjMtNi4zYzMuNSwwLDYuMywyLjgsNi4zLDYuMwoJCQlTMTQyLjEsMTc5LjUsMTM4LjcsMTc5LjV6Ii8+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEzOC43LDE1MWMtNC42LDAtOSwxLjUtMTIuNiw0djQuOXYzLjhjMi45LTMuOCw3LjUtNi4zLDEyLjYtNi4zYzguNywwLDE1LjgsNy4xLDE1LjgsMTUuOAoJCQljMCw4LjctNy4xLDE1LjgtMTUuOCwxNS44Yy04LjcsMC0xNS44LTcuMS0xNS44LTE1LjhsMCwwdi0xMC43Yy0xLjIsMS42LTIsMy42LTIuNSw1LjZ2LTcuNGMtMi40LDMuNi0zLjgsNy44LTMuOCwxMi40CgkJCWMwLDEyLjIsOS45LDIyLjIsMjIuMiwyMi4yYzEyLjIsMCwyMi4yLTkuOSwyMi4yLTIyLjJDMTYwLjcsMTYwLjksMTUwLjksMTUxLDEzOC43LDE1MXoiLz4KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTE2LjUsNjkuNXY1My40djYuNHYzLjF2Ni4zdjM0LjNoMy4zYzAuMS0zLjQsMS4yLTYuNSwzLjEtOXYtMjUuOGMtMi40LTAuNy00LjMtMi45LTQuMy01LjYKCQkJYzAtMi43LDEuOC00LjksNC4zLTUuNlY2OS41TDExNi41LDY5LjVMMTE2LjUsNjkuNXoiLz4KCQk8Zz4KCQkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEyNy4xLDEzMi41YzAtMC45LTAuNS0xLjYtMS4yLTIuMXY0LjNDMTI2LjYsMTM0LjEsMTI3LjEsMTMzLjQsMTI3LjEsMTMyLjV6Ii8+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik0xMjYuMSw2OS41djU3LjRjMi40LDAuNyw0LjMsMi45LDQuMyw1LjZjMCwyLjYtMS43LDQuOC00LjMsNS42djIyLjVjMS44LTEuNSw0LTIuNCw2LjQtMi45VjY5LjVIMTI2LjF6Ii8+CgkJPC9nPgoJPC9nPgoJPGc+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTgzLjUsMTA1LjhjLTYuOSwwLTEyLjUsNS42LTEyLjUsMTIuNWMwLDYuOSw1LjYsMTIuNSwxMi41LDEyLjVjNi45LDAsMTIuNS01LjYsMTIuNS0xMi41CgkJCUM5NS45LDExMS40LDkwLjMsMTA1LjgsODMuNSwxMDUuOHogTTgzLjUsMTEyYzMuNSwwLDYuMywyLjgsNi4zLDYuM2MwLDMuNS0yLjgsNi4zLTYuMyw2LjNzLTYuMy0yLjgtNi4zLTYuMwoJCQlDNzcuMiwxMTQuOCw4MCwxMTIsODMuNSwxMTJ6Ii8+CgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEwNS43LDExOC4zYzAsNC42LTEuNSw5LTQsMTIuNmgtNC45SDkzYzMuOC0yLjksNi4zLTcuNSw2LjMtMTIuNmMwLTguNy03LjEtMTUuOC0xNS44LTE1LjgKCQkJcy0xNS44LDcuMS0xNS44LDE1LjhzNy4xLDE1LjgsMTUuOCwxNS44bDAsMGgxMC43Yy0xLjcsMS4yLTMuNiwyLTUuNiwyLjVoNy40Yy0zLjYsMi40LTcuOCwzLjgtMTIuNCwzLjgKCQkJYy0xMi4yLDAtMjIuMi05LjktMjIuMi0yMi4yQzYxLjQsMTA2LDcxLjIsOTYsODMuNSw5NkM5NS43LDk2LjIsMTA1LjcsMTA2LjEsMTA1LjcsMTE4LjN6Ii8+CgkJPGc+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik0xMjQuNCwxMjkuN2MtMSwwLTEuNywwLjUtMi4yLDEuMmg0LjRDMTI2LjEsMTMwLjIsMTI1LjMsMTI5LjcsMTI0LjQsMTI5Ljd6Ii8+CgkJCTxwYXRoIGNsYXNzPSJzdDkiIGQ9Ik05OC45LDEyNC41Yy0wLjUsMi4zLTEuNSw0LjYtMi45LDYuNGgyMi44YzAuNy0yLjQsMi45LTQuMyw1LjYtNC4zYzIuNywwLDQuOSwxLjgsNS42LDQuM2g1Ni44di02LjRIOTguOXoiCgkJCQkvPgoJCTwvZz4KCQk8Zz4KCQkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTEyNC40LDEzNS4zYzAuOSwwLDEuNi0wLjUsMi4xLTEuMWgtNC4zQzEyMi44LDEzNC44LDEyMy41LDEzNS4zLDEyNC40LDEzNS4zeiIvPgoJCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNMTMwLDEzNC4yYy0wLjcsMi40LTIuOSw0LjItNS42LDQuMmMtMi42LDAtNC44LTEuNy01LjYtNC4yaC0yNmMtMi41LDEuOC01LjYsMy05LDMuMXYzLjNoMzQuM2g2LjRoMy4xaDYuNAoJCQkJaDUzdi02LjRIMTMweiIvPgoJCTwvZz4KCTwvZz4KCTxyZWN0IHg9IjEyMi44IiB5PSIxMzAuOSIgY2xhc3M9InN0OSIgd2lkdGg9IjMuMiIgaGVpZ2h0PSIzLjIiLz4KCTxlbGxpcHNlIGNsYXNzPSJzdDkiIGN4PSIxMjQuNCIgY3k9IjEzMi41IiByeD0iMi43IiByeT0iMi43Ii8+CjwvZz4KPGc+Cgk8cmVjdCB4PSIyNzIuNiIgeT0iMTU1IiBjbGFzcz0ic3Q4IiB3aWR0aD0iMzkwLjciIGhlaWdodD0iMi42Ii8+Cgk8cmVjdCB4PSI3MzguNCIgeT0iMTU1IiBjbGFzcz0ic3Q4IiB3aWR0aD0iMzkwLjciIGhlaWdodD0iMi42Ii8+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNjgzLjksMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzY4Mi4yLDE1Mi41LDY4My45LDE1NC4yLDY4My45LDE1Ni4zeiIKCQkJLz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzA0LjcsMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzcwMywxNTIuNSw3MDQuNywxNTQuMiw3MDQuNywxNTYuM3oiLz4KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzI1LjQsMTU2LjNjMCwyLjEtMS43LDMuOC0zLjgsMy44cy0zLjgtMS43LTMuOC0zLjhzMS43LTMuOCwzLjgtMy44QzcyMy43LDE1Mi41LDcyNS40LDE1NC4yLDcyNS40LDE1Ni4zeiIKCQkJLz4KCTwvZz4KPC9nPgo8dGV4dCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDI2OS42NTI2IDIyOC43MjEyKSIgY2xhc3M9InN0MTAgc3QxMSBzdDEyIHN0MTMiPlN0aXRjaGluZyAmYW1wOyBBbHRlcmF0aW9uPC90ZXh0Pgo8L3N2Zz4K" alt="Stitch to Fit" class="prt-logo-img">
+      <div>
+        <div class="prt-title">Stitch to Fit — Accounts Ver 9</div>
+        <div class="prt-sub">Developed by (Ayyaz Masood Khan)</div>
+        <div class="prt-sub" id="prtReportName">Financial Report</div>
+        <div class="prt-meta" id="prtReportMeta"></div>
+      </div>
+    </div>
+
+    <div class="inner-tabs no-print">
+      <div class="inner-tab active" onclick="showReport('daily')">📅 Daily Report</div>
+      <div class="inner-tab" onclick="showReport('monthly')">📆 Monthly Report</div>
+      <div class="inner-tab" onclick="showReport('range')">📆 Date Range</div>
+      <div class="inner-tab" onclick="showReport('payee')">👤 By Payee</div>
+      <div class="inner-tab" onclick="showReport('category')">💳 Account Head Payment</div>
+    </div>
+
+    <!-- DAILY -->
+    <div class="report-section active" id="report-daily">
+      <div class="report-header-row no-print">
+        <div class="report-title">Daily Transactions Report</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="date" id="dailyDate" onchange="renderDailyReport()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+          <button class="btn btn-sm btn-blue" onclick="printReport('daily')">🖨️ Print / PDF</button>
+          <button class="btn btn-sm btn-green" onclick="exportReportExcel('daily')">📊 Excel</button>
+        </div>
+      </div>
+      <div id="dailyReportContent"></div>
+    </div>
+
+    <!-- MONTHLY -->
+    <div class="report-section" id="report-monthly">
+      <div class="report-header-row no-print">
+        <div class="report-title">Monthly Summary Report</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="month" id="monthlyMonth" onchange="renderMonthlyReport()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+          <button class="btn btn-sm btn-blue" onclick="printReport('monthly')">🖨️ Print / PDF</button>
+          <button class="btn btn-sm btn-green" onclick="exportReportExcel('monthly')">📊 Excel</button>
+        </div>
+      </div>
+      <div id="monthlyReportContent"></div>
+    </div>
+
+    <!-- DATE RANGE -->
+    <div class="report-section" id="report-range">
+      <div class="report-header-row no-print">
+        <div class="report-title">Date Range Report</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <div class="form-group" style="min-width:0">
+            <label>From</label>
+            <input type="date" id="rangeFrom" style="padding:6px 10px;font-size:13px">
+          </div>
+          <div class="form-group" style="min-width:0">
+            <label>To</label>
+            <input type="date" id="rangeTo" style="padding:6px 10px;font-size:13px">
+          </div>
+          <button class="btn btn-sm btn-gold" onclick="renderRangeReport()">🔍 Generate</button>
+          <button class="btn btn-sm btn-blue" onclick="printReport('range')">🖨️ Print / PDF</button>
+          <button class="btn btn-sm btn-green" onclick="exportReportExcel('range')">📊 Excel</button>
+        </div>
+      </div>
+      <div id="rangeReportContent"></div>
+    </div>
+
+    <!-- BY PAYEE -->
+    <div class="report-section" id="report-payee">
+      <div class="report-header-row no-print">
+        <div class="report-title">Payee / Vendor Report</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="payeeSelect" onchange="renderPayeeReport()" style="padding:6px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;background:var(--paper)">
+            <option value="">-- All Payees --</option>
+          </select>
+          <input type="month" id="payeeMonth" onchange="renderPayeeReport()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+          <button class="btn btn-sm btn-blue" onclick="printReport('payee')">🖨️ Print / PDF</button>
+          <button class="btn btn-sm btn-green" onclick="exportReportExcel('payee')">📊 Excel</button>
+        </div>
+      </div>
+      <div id="payeeReportContent"></div>
+    </div>
+
+    <!-- BY CATEGORY -->
+    <div class="report-section" id="report-category">
+      <div class="report-header-row no-print">
+        <div class="report-title">Account Head Payment Report</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="catSelect" onchange="renderCategoryReport()" style="padding:6px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;background:var(--paper)">
+            <option value="">-- All Account Heads --</option>
+          </select>
+          <input type="month" id="catMonth" onchange="renderCategoryReport()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+          <button class="btn btn-sm btn-blue" onclick="printReport('category')">🖨️ Print / PDF</button>
+          <button class="btn btn-sm btn-green" onclick="exportReportExcel('category')">📊 Excel</button>
+        </div>
+      </div>
+      <div id="categoryReportContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div id="page-settings" class="page">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>📂</span> Account Heads</div>
+      </div>
+      <div class="section-body">
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <input type="text" id="newHeadInput" placeholder="e.g. Office Supplies, Utilities..." style="max-width:360px">
+          <button class="btn btn-green" onclick="addAccountHead()">+ Add</button>
+        </div>
+        <div id="accountHeadsList"></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span>💾</span> Data Management</div>
+      </div>
+      <div class="section-body">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-blue" onclick="backupData()">💾 Download Backup (JSON)</button>
+          <button class="btn btn-gold" onclick="openRestoreModal()">📂 Restore from Backup</button>
+          <button class="btn btn-purple" onclick="document.getElementById('syncImportFile').click()">🔄 Synchronise from Other System Backup</button>
+          <input type="file" id="syncImportFile" accept=".json" onchange="syncFromBackupFile(event)" style="display:none">
+          <button class="btn btn-green" onclick="exportExcel()">📊 Export All to Excel</button>
+          <button class="btn btn-outline" style="color:#333;border-color:#ccc" onclick="if(confirm('This will DELETE all data. Are you sure?'))clearAll()">🗑️ Clear All Data</button>
+        </div>
+        <hr class="divider">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#888;line-height:2">
+          <div>📦 Data is auto-saved to browser localStorage</div>
+          <div>📊 Excel export uses XLSX format</div>
+          <div>💾 Backup downloads a JSON file you can restore later</div>
+          <div>🔄 Synchronise merges entries from another system backup without deleting current data</div>
+          <div>🖨️ Use Print / PDF in reports for printable colour reports</div>
+          <div>🔒 Data stays on your device — nothing is sent to any server</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Edit Record</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- RESTORE MODAL -->
+<div class="modal-overlay" id="restoreModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📂 Restore from Backup</div>
+      <button class="modal-close" onclick="document.getElementById('restoreModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#555;margin-bottom:16px">Select a JSON backup file previously downloaded from this application.</p>
+      <input type="file" id="restoreFile" accept=".json" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-green" onclick="restoreData()">✅ Restore</button>
+        <button class="btn btn-outline" style="color:#333" onclick="document.getElementById('restoreModal').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFY -->
+<div class="notify" id="notify"></div>
+
+<script>
+// ==================== DATA LAYER ====================
+const DB_KEY = 'scs_accounts_v3';
+let DB = {
+  income: [],
+  expenditure: [],
+  accountHeads: ['Salaries','Office Supplies','Utilities','Fuel','Maintenance','Repairs','Equipment','Services','Miscellaneous'],
+  meta: { lastSaved: null }
+};
+
+function loadDB() {
+  try {
+    const d = localStorage.getItem(DB_KEY);
+    if (d) { const p = JSON.parse(d); DB = { ...DB, ...p }; }
+    // also try old key
+    if (!DB.income.length && !DB.expenditure.length) {
+      const old = localStorage.getItem('scs_accounts_v2');
+      if (old) { const p = JSON.parse(old); DB = { ...DB, ...p }; saveDB(); }
+    }
+  } catch(e) {}
+}
+function saveDB() {
+  DB.meta.lastSaved = new Date().toISOString();
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function nextPaymentReceiptNo(){
+  const year = new Date().getFullYear();
+  const nums = (DB.expenditure||[]).map(r=>String(r.voucher||'')).map(v=>{
+    const m = v.match(/^PR-(\d{4})-(\d{4})$/);
+    return (m && m[1]===String(year)) ? parseInt(m[2],10) : 0;
+  });
+  const n = (nums.length ? Math.max(...nums) : 0) + 1;
+  return `PR-${year}-${String(n).padStart(4,'0')}`;
+}
+function amountInWords(n){
+  n = Math.round(parseNum(n));
+  if(n===0) return 'Zero Rupees Only';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const below1000=x=>{let out=[]; if(x>=100){out.push(ones[Math.floor(x/100)]+' Hundred'); x%=100;} if(x>=20){out.push(tens[Math.floor(x/10)]); x%=10;} if(x>0) out.push(ones[x]); return out.join(' ');};
+  let parts=[];
+  const crore=Math.floor(n/10000000); n%=10000000;
+  const lakh=Math.floor(n/100000); n%=100000;
+  const thousand=Math.floor(n/1000); n%=1000;
+  if(crore) parts.push(below1000(crore)+' Crore');
+  if(lakh) parts.push(below1000(lakh)+' Lakh');
+  if(thousand) parts.push(below1000(thousand)+' Thousand');
+  if(n) parts.push(below1000(n));
+  return parts.join(' ') + ' Rupees Only';
+}
+
+// ==================== HELPERS ====================
+function fmtNum(n) { n = Math.round(parseFloat(n)||0); return n.toLocaleString('en-PK',{maximumFractionDigits:0}); }
+function fmtPKR(n) { return 'PKR '+fmtNum(n); }
+function fmtDate(s) {
+  if(!s) return '—';
+  const d = new Date(String(s).slice(0,10) + 'T00:00:00');
+  if(isNaN(d.getTime())) return String(s);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mmm = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${dd}-${mmm}-${yy}`;
+}
+function fmtDateTime(s) {
+  const d = s ? new Date(s) : new Date();
+  if(isNaN(d.getTime())) return String(s||'');
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mmm = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  const yy = String(d.getFullYear()).slice(-2);
+  let hh = d.getHours(); const ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12;
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  return `${dd}-${mmm}-${yy} ${hh}:${mm} ${ap}`;
+}
+function today() { return new Date().toISOString().slice(0,10); }
+function thisMonth() { return new Date().toISOString().slice(0,7); }
+function parseNum(v) { return parseFloat(v)||0; }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function notify(msg, dur=2500) {
+  const el = document.getElementById('notify');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+// ==================== CHARTS ====================
+const chartInstances = {};
+function destroyChart(id) { if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; } }
+
+const CHART_COLORS = ['#cc1a1a','#1a1a8c','#2e7d50','#c9a84c','#7b2d8b','#c46800','#006b9f','#5a7a00','#8b0000','#004080'];
+const CHART_COLORS_ALPHA = CHART_COLORS.map(c => c + 'bb');
+
+function renderDashboardCharts() {
+  const b = calcBalances();
+
+  // 1. Cash vs Bank balance pie
+  destroyChart('chartBalancePie');
+  const ctx1 = document.getElementById('chartBalancePie').getContext('2d');
+  chartInstances['chartBalancePie'] = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Cash in Hand','Bank Balance'],
+      datasets: [{ data:[b.balanceCash,b.balanceBank], backgroundColor:['#2e7d50','#1a1a8c'], borderWidth:2, borderColor:'white' }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 } } }, tooltip:{ callbacks:{ label: ctx => ' PKR '+fmtNum(ctx.raw) } } } }
+  });
+
+  // 2. Monthly income vs expense bar
+  destroyChart('chartMonthlyBar');
+  const months = {};
+  DB.income.forEach(r=>{ const m=r.date.slice(0,7); if(!months[m])months[m]={inc:0,exp:0}; months[m].inc+=parseNum(r.cash)+parseNum(r.bank); });
+  DB.expenditure.forEach(r=>{ const m=r.payment_date.slice(0,7); if(!months[m])months[m]={inc:0,exp:0}; months[m].exp+=parseNum(r.cash)+parseNum(r.bank); });
+  const mKeys = Object.keys(months).sort().slice(-8);
+  const ctx2 = document.getElementById('chartMonthlyBar').getContext('2d');
+  chartInstances['chartMonthlyBar'] = new Chart(ctx2, {
+    type:'bar',
+    data:{ labels:mKeys, datasets:[
+      {label:'Income',data:mKeys.map(k=>months[k].inc),backgroundColor:'#2e7d5099',borderColor:'#2e7d50',borderWidth:1},
+      {label:'Expense',data:mKeys.map(k=>months[k].exp),backgroundColor:'#cc1a1a99',borderColor:'#cc1a1a',borderWidth:1}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11} } }, tooltip:{ callbacks:{ label: ctx=>' PKR '+fmtNum(ctx.raw) } } }, scales:{ x:{ ticks:{ font:{ size:10} } }, y:{ ticks:{ callback:v=>'PKR '+fmtNum(v), font:{ size:10} } } } }
+  });
+
+  // 3. Category pie
+  destroyChart('chartCategoryPie');
+  const byHead={};
+  DB.expenditure.forEach(r=>{ const h=r.account_head||'Other'; byHead[h]=(byHead[h]||0)+parseNum(r.cash)+parseNum(r.bank); });
+  const catKeys=Object.keys(byHead).sort((a,b)=>byHead[b]-byHead[a]).slice(0,10);
+  const ctx3 = document.getElementById('chartCategoryPie').getContext('2d');
+  chartInstances['chartCategoryPie'] = new Chart(ctx3, {
+    type:'pie',
+    data:{ labels:catKeys, datasets:[{ data:catKeys.map(k=>byHead[k]), backgroundColor:CHART_COLORS, borderWidth:2, borderColor:'white' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:10 } } }, tooltip:{ callbacks:{ label: ctx=>' PKR '+fmtNum(ctx.raw)+' ('+ctx.parsed.toFixed(1)+'%)' } } } }
+  });
+
+  // 4. Daily trend line (last 30 days)
+  destroyChart('chartDailyLine');
+  const days30=[]; const now=new Date();
+  for(let i=29;i>=0;i--){ const d=new Date(now); d.setDate(d.getDate()-i); days30.push(d.toISOString().slice(0,10)); }
+  const incByDay={}, expByDay={};
+  DB.income.forEach(r=>{ incByDay[r.date]=(incByDay[r.date]||0)+parseNum(r.cash)+parseNum(r.bank); });
+  DB.expenditure.forEach(r=>{ expByDay[r.payment_date]=(expByDay[r.payment_date]||0)+parseNum(r.cash)+parseNum(r.bank); });
+  const ctx4 = document.getElementById('chartDailyLine').getContext('2d');
+  chartInstances['chartDailyLine'] = new Chart(ctx4, {
+    type:'line',
+    data:{ labels:days30.map(d=>d.slice(5)), datasets:[
+      {label:'Income',data:days30.map(d=>incByDay[d]||0),borderColor:'#2e7d50',backgroundColor:'#2e7d5022',tension:0.3,fill:true,pointRadius:2},
+      {label:'Expense',data:days30.map(d=>expByDay[d]||0),borderColor:'#cc1a1a',backgroundColor:'#cc1a1a22',tension:0.3,fill:true,pointRadius:2}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11} } }, tooltip:{ callbacks:{ label: ctx=>' PKR '+fmtNum(ctx.raw) } } }, scales:{ x:{ ticks:{ font:{ size:9} } }, y:{ ticks:{ callback:v=>'PKR '+fmtNum(v), font:{ size:9} } } } }
+  });
+}
+
+// Chart for reports (inline in report area)
+function getSafeChartOptions(options={}) {
+  const merged = { ...options };
+  merged.responsive = true;
+  merged.maintainAspectRatio = false;
+  merged.layout = { padding: { top: 6, right: 8, bottom: 6, left: 8 }, ...(options.layout||{}) };
+  merged.plugins = merged.plugins || {};
+  if (merged.plugins.legend) {
+    merged.plugins.legend = {
+      ...merged.plugins.legend,
+      position: 'bottom',
+      labels: { boxWidth: 12, padding: 10, ...(merged.plugins.legend.labels||{}) }
+    };
+  }
+  return merged;
+}
+function renderInlineChart(canvasId, type, data, options) {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  chartInstances[canvasId] = new Chart(ctx.getContext('2d'), { type, data, options: getSafeChartOptions(options) });
+}
+
+// ==================== PAGE / TAB NAVIGATION ====================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const order=['dashboard','income','expenditure','reports','duplicates','settings'];
+  document.querySelectorAll('.nav-tab')[order.indexOf(page)].classList.add('active');
+  if(page==='dashboard') renderDashboard();
+  if(page==='income') { renderIncomeTable(); populateDropdowns(); }
+  if(page==='expenditure') { renderExpTable(); populateDropdowns(); }
+  if(page==='reports') { populateReportDropdowns(); renderDailyReport(); }
+  if(page==='duplicates') renderDuplicateFinder();
+  if(page==='settings') renderAccountHeads();
+}
+
+function showReport(rep) {
+  document.querySelectorAll('.report-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('report-'+rep).classList.add('active');
+  const order=['daily','monthly','range','payee','category'];
+  document.querySelectorAll('.inner-tab')[order.indexOf(rep)].classList.add('active');
+  if(rep==='daily') renderDailyReport();
+  if(rep==='monthly') renderMonthlyReport();
+  if(rep==='range') renderRangeReport();
+  if(rep==='payee') { populateReportDropdowns(); renderPayeeReport(); }
+  if(rep==='category') { populateReportDropdowns(); renderCategoryReport(); }
+}
+
+// ==================== BALANCES ====================
+function calcBalances() {
+  let totalInCash=0,totalInBank=0,totalOutCash=0,totalOutBank=0;
+  DB.income.forEach(r=>{ totalInCash+=parseNum(r.cash); totalInBank+=parseNum(r.bank); });
+  DB.expenditure.forEach(r=>{ totalOutCash+=parseNum(r.cash); totalOutBank+=parseNum(r.bank); });
+  return { totalInCash,totalInBank,totalOutCash,totalOutBank,balanceCash:totalInCash-totalOutCash,balanceBank:totalInBank-totalOutBank,totalBalance:(totalInCash+totalInBank)-(totalOutCash+totalOutBank) };
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const b=calcBalances();
+  document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const cards=[
+    {label:'Balance in Hand (Cash)',value:fmtNum(b.balanceCash),cls:'card-green',icon:'💵',sub:'Cash available'},
+    {label:'Balance in Bank',value:fmtNum(b.balanceBank),cls:'card-blue',icon:'🏦',sub:'Bank balance'},
+    {label:'Total Received',value:fmtNum(b.totalInCash+b.totalInBank),cls:'card-gold',icon:'📥',sub:`Cash: ${fmtNum(b.totalInCash)} | Bank: ${fmtNum(b.totalInBank)}`},
+    {label:'Total Spent',value:fmtNum(b.totalOutCash+b.totalOutBank),cls:'card-red',icon:'📤',sub:`Cash: ${fmtNum(b.totalOutCash)} | Bank: ${fmtNum(b.totalOutBank)}`},
+    {label:'Net Balance',value:fmtNum(b.totalBalance),cls:b.totalBalance>=0?'card-green':'card-red',icon:'⚖️',sub:'Total remaining'}
+  ];
+  document.getElementById('summaryCards').innerHTML=cards.map(c=>`<div class="summary-card ${c.cls}"><div class="card-icon">${c.icon}</div><div class="card-label">${c.label}</div><div class="card-value">${c.value}</div><div class="card-sub">${c.sub}</div></div>`).join('');
+
+  const t=today();
+  const todayInc=DB.income.filter(r=>r.date===t);
+  const todayExp=DB.expenditure.filter(r=>r.payment_date===t);
+  let ci=0,bi=0,co=0,bo=0;
+  todayInc.forEach(r=>{ci+=parseNum(r.cash);bi+=parseNum(r.bank);});
+  todayExp.forEach(r=>{co+=parseNum(r.cash);bo+=parseNum(r.bank);});
+  document.getElementById('todayActivity').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+    <div style="background:var(--paper2);border-radius:8px;padding:14px"><div class="card-label">Income Today (Cash)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--green);font-weight:600">${fmtNum(ci)}</div></div>
+    <div style="background:var(--paper2);border-radius:8px;padding:14px"><div class="card-label">Income Today (Bank)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--blue);font-weight:600">${fmtNum(bi)}</div></div>
+    <div style="background:var(--paper2);border-radius:8px;padding:14px"><div class="card-label">Expense Today (Cash)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--red);font-weight:600">${fmtNum(co)}</div></div>
+    <div style="background:var(--paper2);border-radius:8px;padding:14px"><div class="card-label">Expense Today (Bank)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--red);font-weight:600">${fmtNum(bo)}</div></div>
+  </div>`;
+
+  const recent=[...DB.expenditure].sort((a,b)=>b.created-a.created).slice(0,10);
+  document.getElementById('recentTable').innerHTML=recent.length===0?'<div class="empty-state"><div class="icon">📋</div>No records yet</div>':buildExpTable(recent,true);
+
+  setTimeout(renderDashboardCharts, 50);
+}
+
+// ==================== INCOME ====================
+let editingIncomeId=null;
+function setIncDefaults() { if(!document.getElementById('inc_date').value) document.getElementById('inc_date').value=today(); }
+function saveIncome() {
+  const date=document.getElementById('inc_date').value;
+  const company=document.getElementById('inc_company').value.trim();
+  const cash=parseNum(document.getElementById('inc_cash').value);
+  const bank=parseNum(document.getElementById('inc_bank').value);
+  const remarks=document.getElementById('inc_remarks').value.trim();
+  if(!date||!company){notify('⚠️ Date and Company are required.');return;}
+  if(cash===0&&bank===0){notify('⚠️ Enter at least Cash or Bank amount.');return;}
+  if(editingIncomeId){
+    const idx=DB.income.findIndex(r=>r.id===editingIncomeId);
+    if(idx>-1) DB.income[idx]={...DB.income[idx],date,company,cash,bank,remarks};
+    editingIncomeId=null; document.getElementById('incomeEditBadge').style.display='none'; document.getElementById('incCancelBtn').style.display='none';
+    notify('✅ Income updated!');
+  }else{
+    DB.income.push({id:genId(),date,company,cash,bank,remarks,created:Date.now()});
+    notify('✅ Income saved!');
+  }
+  saveDB(); clearIncomeForm(); renderIncomeTable();
+}
+function clearIncomeForm(){['inc_date','inc_company','inc_cash','inc_bank','inc_remarks'].forEach(id=>document.getElementById(id).value=''); document.getElementById('inc_date').value=today();}
+function cancelIncomeEdit(){editingIncomeId=null;clearIncomeForm();document.getElementById('incomeEditBadge').style.display='none';document.getElementById('incCancelBtn').style.display='none';}
+function editIncome(id){
+  const r=DB.income.find(x=>x.id===id); if(!r)return;
+  editingIncomeId=id; document.getElementById('inc_date').value=r.date; document.getElementById('inc_company').value=r.company; document.getElementById('inc_cash').value=r.cash||''; document.getElementById('inc_bank').value=r.bank||''; document.getElementById('inc_remarks').value=r.remarks||'';
+  document.getElementById('incomeEditBadge').style.display='inline-block'; document.getElementById('incCancelBtn').style.display='inline-flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteIncome(id){if(!confirm('Delete this income record?'))return;DB.income=DB.income.filter(r=>r.id!==id);removeDuplicateReviewId(id);saveDB();renderIncomeTable();if(document.getElementById('page-duplicates')?.classList.contains('active'))renderDuplicateFinder();notify('🗑️ Record deleted.');}
+function clearIncomeFilters(){
+  ['incFilterMonth','incSearch','incFilterSource','incDateFrom','incDateTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderIncomeTable();
+}
+function renderIncomeTable(){
+  const fm=document.getElementById('incFilterMonth')?.value||'';
+  const q=(document.getElementById('incSearch')?.value||'').trim().toLowerCase();
+  const src=(document.getElementById('incFilterSource')?.value||'').trim().toLowerCase();
+  const df=document.getElementById('incDateFrom')?.value||'';
+  const dt=document.getElementById('incDateTo')?.value||'';
+  let data=[...DB.income].sort((a,b)=>b.date.localeCompare(a.date));
+  if(fm) data=data.filter(r=>r.date.slice(0,7)===fm);
+  if(df) data=data.filter(r=>(r.date||'')>=df);
+  if(dt) data=data.filter(r=>(r.date||'')<=dt);
+  if(src) data=data.filter(r=>(r.company||'').toLowerCase().includes(src));
+  if(q) data=data.filter(r=>[
+    r.date,
+    r.company,
+    r.cash,
+    r.bank,
+    parseNum(r.cash)+parseNum(r.bank),
+    r.remarks
+  ].join(' ').toLowerCase().includes(q));
+  if(data.length===0){document.getElementById('incomeTableWrap').innerHTML='<div class="empty-state"><div class="icon">💰</div>No income records found</div>';return;}
+  let tc=0,tb=0;
+  const rows=data.map(r=>{tc+=parseNum(r.cash);tb+=parseNum(r.bank);const method=r.cash>0&&r.bank>0?'<span class="badge badge-both">Cash+Bank</span>':r.cash>0?'<span class="badge badge-cash">Cash</span>':'<span class="badge badge-bank">Bank</span>';return`<tr><td class="mono">${fmtDate(r.date)}</td><td>${escHtml(r.company)}</td><td class="amount pos">${r.cash>0?fmtNum(r.cash):'—'}</td><td class="amount pos">${r.bank>0?fmtNum(r.bank):'—'}</td><td class="amount pos">${fmtNum(parseNum(r.cash)+parseNum(r.bank))}</td><td>${method}</td><td style="color:#888;font-size:12px">${escHtml(r.remarks||'')}</td><td><button class="btn btn-xs btn-blue" onclick="editIncome('${r.id}')">✏️</button> <button class="btn btn-xs btn-red" onclick="deleteIncome('${r.id}')">🗑️</button></td></tr>`;}).join('');
+  document.getElementById('incomeTableWrap').innerHTML=`<table><thead><tr><th>Date</th><th>Company/Source</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th><th>Method</th><th>Remarks</th><th>Actions</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="totals-row"><td colspan="2" style="padding:10px 11px;font-weight:600">TOTAL</td><td class="amount pos">${fmtNum(tc)}</td><td class="amount pos">${fmtNum(tb)}</td><td class="amount pos">${fmtNum(tc+tb)}</td><td colspan="3"></td></tr></tfoot></table>`;
+}
+
+// ==================== EXPENDITURE ====================
+let editingExpId=null;
+function setExpDefaults(){const pd=document.getElementById('exp_payment_date');const bd=document.getElementById('exp_bill_date');if(!pd.value)pd.value=today();if(!bd.value)bd.value=today();}
+function saveExpenditure(){
+  const payment_date=document.getElementById('exp_payment_date').value;
+  const bill_date=document.getElementById('exp_bill_date').value;
+  const account_head=document.getElementById('exp_account_head').value;
+  const paid_to=document.getElementById('exp_paid_to').value.trim();
+  const cash=parseNum(document.getElementById('exp_cash').value);
+  const bank=parseNum(document.getElementById('exp_bank').value);
+  let voucher=document.getElementById('exp_voucher').value.trim();
+  const desc=document.getElementById('exp_desc').value.trim();
+  if(!payment_date||!paid_to||!account_head){notify('⚠️ Payment Date, Account Head and Paid To are required.');return;}
+  if(cash===0&&bank===0){notify('⚠️ Enter at least Cash or Bank amount.');return;}
+  if(editingExpId){
+    const idx=DB.expenditure.findIndex(r=>r.id===editingExpId);
+    if(idx>-1) DB.expenditure[idx]={...DB.expenditure[idx],payment_date,bill_date,account_head,paid_to,cash,bank,voucher,desc};
+    editingExpId=null; document.getElementById('expCancelBtn').style.display='none'; notify('✅ Expenditure updated!');
+  }else{
+    if(!voucher) voucher = nextPaymentReceiptNo();
+    const newRecord={id:genId(),payment_date,bill_date,account_head,paid_to,cash,bank,voucher,desc,created:Date.now()};
+    DB.expenditure.push(newRecord);
+    notify('✅ Expenditure saved! Receipt '+voucher+' generated.');
+    setTimeout(()=>printPaymentReceipt(newRecord.id), 250);
+  }
+  saveDB(); clearExpForm(); renderExpTable();
+}
+function clearExpForm(){['exp_payment_date','exp_bill_date','exp_account_head','exp_paid_to','exp_cash','exp_bank','exp_voucher','exp_desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); document.getElementById('exp_payment_date').value=today(); document.getElementById('exp_bill_date').value=today();}
+function cancelExpEdit(){editingExpId=null;clearExpForm();document.getElementById('expCancelBtn').style.display='none';}
+function editExp(id){
+  const r=DB.expenditure.find(x=>x.id===id); if(!r)return;
+  editingExpId=id; document.getElementById('exp_payment_date').value=r.payment_date||''; document.getElementById('exp_bill_date').value=r.bill_date||''; document.getElementById('exp_account_head').value=r.account_head||''; document.getElementById('exp_paid_to').value=r.paid_to||''; document.getElementById('exp_cash').value=r.cash||''; document.getElementById('exp_bank').value=r.bank||''; document.getElementById('exp_voucher').value=r.voucher||''; document.getElementById('exp_desc').value=r.desc||'';
+  document.getElementById('expCancelBtn').style.display='inline-flex'; window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteExp(id){if(!confirm('Delete this expenditure record?'))return;DB.expenditure=DB.expenditure.filter(r=>r.id!==id);removeDuplicateReviewId(id);saveDB();renderExpTable();if(document.getElementById('page-duplicates')?.classList.contains('active'))renderDuplicateFinder();notify('🗑️ Record deleted.');}
+function clearExpFilters(){['expFilterMonth','expFilterHead','expSearch','expFilterPaidTo','expDateFrom','expDateTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});renderExpTable();}
+
+function buildExpTable(data,compact,opts={}){
+  if(data.length===0) return '<div class="empty-state"><div class="icon">📤</div>No records found</div>';
+  const noActions = !!opts.noActions;
+  const cls = opts.tableClass ? opts.tableClass : '';
+  const tableClass = cls ? ` class="${cls}"` : '';
+  let tc=0,tb=0;
+  const rows=data.map(r=>{
+    tc+=parseNum(r.cash); tb+=parseNum(r.bank);
+    const total=parseNum(r.cash)+parseNum(r.bank);
+    const actionCell = (!compact && !noActions) ? `<td class="action-cell"><button class="btn btn-xs btn-green" onclick="printPaymentReceipt('${r.id}')">🧾</button> <button class="btn btn-xs btn-blue" onclick="editExp('${r.id}')">✏️</button> <button class="btn btn-xs btn-red" onclick="deleteExp('${r.id}')">🗑️</button></td>` : '';
+    return `<tr><td class="mono">${fmtDate(r.payment_date)}</td>${!compact?`<td class="mono">${fmtDate(r.bill_date)}</td>`:''}<td><span style="background:var(--paper2);padding:2px 8px;border-radius:4px;font-size:11px">${escHtml(r.account_head||'—')}</span></td><td style="font-weight:500">${escHtml(r.paid_to||'—')}</td><td class="amount neg">${r.cash>0?fmtNum(r.cash):'—'}</td><td class="amount neg">${r.bank>0?fmtNum(r.bank):'—'}</td><td class="amount neg">${fmtNum(total)}</td>${!compact?`<td style="font-size:11px;color:#888">${escHtml(r.voucher||'')}</td><td style="font-size:12px;color:#555">${escHtml(r.desc||'')}</td>`:''}${actionCell}</tr>`;
+  }).join('');
+  const fixedColsBeforeCash = compact ? 4 : 4;
+  const totalTail = compact ? '' : '<td colspan="2"></td>' + (!noActions ? '<td></td>' : '');
+  const totalRow = `<tr class="totals-row"><td colspan="${fixedColsBeforeCash}" style="padding:10px 11px;font-weight:600">TOTAL</td><td class="amount neg">${fmtNum(tc)}</td><td class="amount neg">${fmtNum(tb)}</td><td class="amount neg">${fmtNum(tc+tb)}</td>${totalTail}</tr>`;
+  return `<table${tableClass}><thead><tr><th>Pay Date</th>${!compact?'<th>Bill Date</th>':''}<th>Account Head</th><th>Paid To</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th>${!compact?'<th>Receipt No.</th><th>Description</th>':''}${(!compact&&!noActions)?'<th class="action-cell">Actions</th>':''}</tr></thead><tbody>${rows}${totalRow}</tbody></table>`;
+}
+
+function renderExpTable(){
+  const fm=document.getElementById('expFilterMonth')?.value||'';
+  const fh=document.getElementById('expFilterHead')?.value||'';
+  const q=(document.getElementById('expSearch')?.value||'').trim().toLowerCase();
+  const paid=(document.getElementById('expFilterPaidTo')?.value||'').trim().toLowerCase();
+  const df=document.getElementById('expDateFrom')?.value||'';
+  const dt=document.getElementById('expDateTo')?.value||'';
+  let data=[...DB.expenditure].sort((a,b)=>b.payment_date.localeCompare(a.payment_date));
+  if(fm) data=data.filter(r=>r.payment_date.slice(0,7)===fm);
+  if(df) data=data.filter(r=>(r.payment_date||'')>=df);
+  if(dt) data=data.filter(r=>(r.payment_date||'')<=dt);
+  if(fh) data=data.filter(r=>r.account_head===fh);
+  if(paid) data=data.filter(r=>(r.paid_to||'').toLowerCase().includes(paid));
+  if(q) data=data.filter(r=>[
+    r.payment_date,
+    r.bill_date,
+    r.account_head,
+    r.paid_to,
+    r.cash,
+    r.bank,
+    parseNum(r.cash)+parseNum(r.bank),
+    r.voucher,
+    r.desc
+  ].join(' ').toLowerCase().includes(q));
+  document.getElementById('expTableWrap').innerHTML=buildExpTable(data,false);
+}
+
+function getFilteredIncomeData(){
+  const fm=document.getElementById('incFilterMonth')?.value||'';
+  const q=(document.getElementById('incSearch')?.value||'').trim().toLowerCase();
+  const src=(document.getElementById('incFilterSource')?.value||'').trim().toLowerCase();
+  const df=document.getElementById('incDateFrom')?.value||'';
+  const dt=document.getElementById('incDateTo')?.value||'';
+  let data=[...DB.income].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(fm) data=data.filter(r=>(r.date||'').slice(0,7)===fm);
+  if(df) data=data.filter(r=>(r.date||'')>=df);
+  if(dt) data=data.filter(r=>(r.date||'')<=dt);
+  if(src) data=data.filter(r=>(r.company||'').toLowerCase().includes(src));
+  if(q) data=data.filter(r=>[r.date,r.company,r.cash,r.bank,parseNum(r.cash)+parseNum(r.bank),r.remarks].join(' ').toLowerCase().includes(q));
+  return data;
+}
+function getFilteredExpData(){
+  const fm=document.getElementById('expFilterMonth')?.value||'';
+  const fh=document.getElementById('expFilterHead')?.value||'';
+  const q=(document.getElementById('expSearch')?.value||'').trim().toLowerCase();
+  const paid=(document.getElementById('expFilterPaidTo')?.value||'').trim().toLowerCase();
+  const df=document.getElementById('expDateFrom')?.value||'';
+  const dt=document.getElementById('expDateTo')?.value||'';
+  let data=[...DB.expenditure].sort((a,b)=>(a.payment_date||'').localeCompare(b.payment_date||''));
+  if(fm) data=data.filter(r=>(r.payment_date||'').slice(0,7)===fm);
+  if(df) data=data.filter(r=>(r.payment_date||'')>=df);
+  if(dt) data=data.filter(r=>(r.payment_date||'')<=dt);
+  if(fh) data=data.filter(r=>r.account_head===fh);
+  if(paid) data=data.filter(r=>(r.paid_to||'').toLowerCase().includes(paid));
+  if(q) data=data.filter(r=>[r.payment_date,r.bill_date,r.account_head,r.paid_to,r.cash,r.bank,parseNum(r.cash)+parseNum(r.bank),r.voucher,r.desc].join(' ').toLowerCase().includes(q));
+  return data;
+}
+function printFilteredRecords(type){
+  const isInc=type==='income';
+  const data=isInc?getFilteredIncomeData():getFilteredExpData();
+  const title=isInc?'Income Search Report':'Expenditure Search Report';
+  const rows=data.map((r,i)=>{
+    if(isInc){const total=parseNum(r.cash)+parseNum(r.bank);return `<tr><td>${i+1}</td><td>${fmtDate(r.date)}</td><td>${escHtml(r.company||'')}</td><td class="num">${r.cash?fmtNum(r.cash):''}</td><td class="num">${r.bank?fmtNum(r.bank):''}</td><td class="num">${fmtNum(total)}</td><td>${escHtml(r.remarks||'')}</td></tr>`;}
+    const total=parseNum(r.cash)+parseNum(r.bank);return `<tr><td>${i+1}</td><td>${fmtDate(r.payment_date)}</td><td>${fmtDate(r.bill_date)}</td><td>${escHtml(r.account_head||'')}</td><td>${escHtml(r.paid_to||'')}</td><td class="num">${r.cash?fmtNum(r.cash):''}</td><td class="num">${r.bank?fmtNum(r.bank):''}</td><td class="num">${fmtNum(total)}</td><td>${escHtml(r.voucher||'')}</td><td>${escHtml(r.desc||'')}</td></tr>`;
+  }).join('');
+  const totals=data.reduce((a,r)=>{a.cash+=parseNum(r.cash);a.bank+=parseNum(r.bank);return a;},{cash:0,bank:0});
+  const filters=isInc?`Search: ${document.getElementById('incSearch')?.value||'All'} | Source: ${document.getElementById('incFilterSource')?.value||'All'} | From: ${document.getElementById('incDateFrom')?.value||'—'} | To: ${document.getElementById('incDateTo')?.value||'—'}`:`Search: ${document.getElementById('expSearch')?.value||'All'} | Paid To: ${document.getElementById('expFilterPaidTo')?.value||'All'} | Head: ${document.getElementById('expFilterHead')?.value||'All'} | From: ${document.getElementById('expDateFrom')?.value||'—'} | To: ${document.getElementById('expDateTo')?.value||'—'}`;
+  const head=isInc?'<tr><th>#</th><th>Date</th><th>Source</th><th>Cash</th><th>Bank</th><th>Total</th><th>Remarks</th></tr>':'<tr><th>#</th><th>Pay Date</th><th>Bill Date</th><th>Account Head</th><th>Paid To</th><th>Cash</th><th>Bank</th><th>Total</th><th>Receipt No.</th><th>Description</th></tr>';
+  const colspan=isInc?3:5;
+  const tail=isInc?'<td></td>':'<td colspan="2"></td>';
+  const html=`<!doctype html><html><head><title>${title}</title><style>@page{size:A4 portrait;margin:10mm}body{font-family:Arial,sans-serif;color:#111;margin:0;font-size:10px}.hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #cc1a1a;padding-bottom:6px;margin-bottom:6px}.title{font-size:15px;font-weight:700;color:#cc1a1a}.dev{font-size:10px;font-weight:700}.meta{font-size:9px;color:#444;margin:4px 0 7px 0}.summary{font-size:10px;margin-bottom:6px;font-weight:700}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #999;padding:3px 4px;vertical-align:top;word-break:break-word;line-height:1.15}th{background:#1a1a2e;color:#e8c97a;font-size:8.5px}td.num{text-align:right;font-weight:700}.total td{font-weight:700;background:#eee}tr{page-break-inside:avoid}.no-records{text-align:center;padding:30px;font-size:14px}@media print{button{display:none}}</style></head><body><div class="hdr"><div><div class="title">Stitch to Fit — Accounts Ver 9</div><div class="dev">Developed by (Ayyaz Masood Khan)</div></div><div>${title}</div></div><div class="meta">${escHtml(filters)}</div><div class="summary">Total Records: ${data.length} &nbsp; | &nbsp; Cash: PKR ${fmtNum(totals.cash)} &nbsp; | &nbsp; Bank: PKR ${fmtNum(totals.bank)} &nbsp; | &nbsp; Total: PKR ${fmtNum(totals.cash+totals.bank)}</div>${data.length?`<table><thead>${head}</thead><tbody>${rows}<tr class="total"><td colspan="${colspan}">TOTAL</td><td class="num">${fmtNum(totals.cash)}</td><td class="num">${fmtNum(totals.bank)}</td><td class="num">${fmtNum(totals.cash+totals.bank)}</td>${tail}</tr></tbody></table>`:'<div class="no-records">No records found for selected search.</div>'}</body></html>`;
+  const w=window.open('', '_blank');
+  if(!w){notify('⚠️ Popup blocked. Please allow popups to print.');return;}
+  w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+
+
+function printPaymentReceipt(id){
+  const r=DB.expenditure.find(x=>x.id===id); if(!r){notify('⚠️ Receipt record not found.');return;}
+  const total=parseNum(r.cash)+parseNum(r.bank);
+  const method=r.cash>0&&r.bank>0?'Cash + Bank':(r.cash>0?'Cash':'Bank Transfer');
+  const receiptNo=escHtml(r.voucher||'');
+  const copyHtml=(copyLabel)=>`
+    <div class="receipt-copy">
+      <div class="receipt-top">
+        <div>
+          <div class="receipt-title">Stitch to Fit</div>
+          <div class="receipt-sub">PAYMENT RECEIPT / EXPENDITURE VOUCHER</div>
+        </div>
+        <div class="receipt-no"><b>Receipt No.</b><br>${receiptNo}</div>
+      </div>
+      <div class="receipt-copy-label">${copyLabel}</div>
+      <table class="receipt-info">
+        <tr><td><b>Payment Date</b></td><td>${escHtml(fmtDate(r.payment_date))}</td><td><b>Bill Date</b></td><td>${escHtml(fmtDate(r.bill_date))}</td></tr>
+        <tr><td><b>Paid To</b></td><td colspan="3">${escHtml(r.paid_to||'')}</td></tr>
+        <tr><td><b>Account Head</b></td><td>${escHtml(r.account_head||'')}</td><td><b>Payment Mode</b></td><td>${method}</td></tr>
+        <tr><td><b>Cash Amount</b></td><td>PKR ${fmtNum(r.cash)}</td><td><b>Bank Amount</b></td><td>PKR ${fmtNum(r.bank)}</td></tr>
+        <tr><td><b>Total Paid</b></td><td colspan="3" class="big-amount">PKR ${fmtNum(total)}</td></tr>
+        <tr><td><b>Amount in Words</b></td><td colspan="3">${escHtml(amountInWords(total))}</td></tr>
+        <tr><td><b>Description</b></td><td colspan="3">${escHtml(r.desc||'')}</td></tr>
+      </table>
+      <div class="receipt-signatures">
+        <div>Prepared By</div><div>Checked By</div><div>Received By</div><div>Approved By</div>
+      </div>
+    </div>`;
+  const html=`<!doctype html><html><head><title>Payment Receipt ${receiptNo}</title><style>
+    @page{size:A4 landscape;margin:6mm}
+    *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;background:#fff;font-size:10px}
+    .page{width:100%;height:100%;display:grid;grid-template-columns:repeat(3, 1fr);gap:5mm}
+    .receipt-copy{border:2px solid #000;padding:7px;min-height:183mm;position:relative;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
+    .receipt-top{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:5px}
+    .receipt-title{font-size:16px;font-weight:800;letter-spacing:.5px}.receipt-sub{font-size:10px;font-weight:700;margin-top:2px}.receipt-no{text-align:right;font-size:11px;border:1px solid #000;padding:4px;min-width:92px}.receipt-copy-label{text-align:center;font-weight:800;border:1px solid #000;padding:2px;margin-bottom:5px;letter-spacing:.5px}
+    .receipt-info{width:100%;border-collapse:collapse;table-layout:fixed}.receipt-info td{border:1px solid #000;padding:5px 4px;vertical-align:top;word-break:break-word}.receipt-info td:nth-child(1),.receipt-info td:nth-child(3){width:24%;background:#eee}.big-amount{font-size:13px;font-weight:800}.receipt-signatures{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding-top:24px}.receipt-signatures div{border-top:1px solid #000;text-align:center;padding-top:4px;font-weight:700;font-size:9px}
+    @media print{button{display:none!important}}
+  </style></head><body><div class="page">${copyHtml('Office Copy')}${copyHtml('Accounts Copy')}${copyHtml('Payee Copy')}</div></body></html>`;
+  const w=window.open('', '_blank');
+  if(!w){notify('⚠️ Popup blocked. Please allow popups to print receipt.');return;}
+  w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),350);
+}
+
+// ==================== DUPLICATE FINDER ====================
+function dupClean(v){ return String(v||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function duplicateReviewSet(){DB.meta=DB.meta||{};DB.meta.duplicateReviewed=Array.isArray(DB.meta.duplicateReviewed)?DB.meta.duplicateReviewed:[];return new Set(DB.meta.duplicateReviewed);}
+function saveDuplicateReviewSet(set){DB.meta.duplicateReviewed=[...set];saveDB();}
+function removeDuplicateReviewId(id){if(!DB.meta||!Array.isArray(DB.meta.duplicateReviewed))return;DB.meta.duplicateReviewed=DB.meta.duplicateReviewed.filter(x=>x!==id);}
+function duplicateKey(type,r,mode){if(type==='income'){if(mode==='likely')return ['income',r.date||'',dupClean(r.company),parseNum(r.cash)+parseNum(r.bank)].join('|');return ['income',r.date||'',dupClean(r.company),parseNum(r.cash),parseNum(r.bank),dupClean(r.remarks)].join('|');}if(mode==='likely')return ['expenditure',r.payment_date||'',dupClean(r.paid_to),parseNum(r.cash)+parseNum(r.bank),dupClean(r.voucher)].join('|');return ['expenditure',r.payment_date||'',r.bill_date||'',dupClean(r.account_head),dupClean(r.paid_to),parseNum(r.cash),parseNum(r.bank),dupClean(r.voucher),dupClean(r.desc)].join('|');}
+function duplicateLabel(type,r,mode){if(type==='income')return mode==='likely'?`Income | ${r.date||'—'} | ${r.company||'—'} | PKR ${fmtNum(parseNum(r.cash)+parseNum(r.bank))}`:`Income exact match | ${r.date||'—'} | ${r.company||'—'}`;return mode==='likely'?`Expenditure | ${r.payment_date||'—'} | ${r.paid_to||'—'} | PKR ${fmtNum(parseNum(r.cash)+parseNum(r.bank))} | Bill ${r.voucher||'—'}`:`Expenditure exact match | ${r.payment_date||'—'} | ${r.paid_to||'—'}`;}
+function collectDuplicateGroups(){const type=document.getElementById('dupType')?.value||'all';const mode=document.getElementById('dupMode')?.value||'exact';const reviewed=duplicateReviewSet();const all=[];if(type==='all'||type==='income')DB.income.forEach(r=>{if(!reviewed.has(r.id))all.push({type:'income',record:r});});if(type==='all'||type==='expenditure')DB.expenditure.forEach(r=>{if(!reviewed.has(r.id))all.push({type:'expenditure',record:r});});const map=new Map();all.forEach(item=>{const key=duplicateKey(item.type,item.record,mode);if(!map.has(key))map.set(key,{key,type:item.type,label:duplicateLabel(item.type,item.record,mode),items:[]});map.get(key).items.push(item);});return [...map.values()].filter(g=>g.items.length>1).sort((a,b)=>b.items.length-a.items.length||a.label.localeCompare(b.label));}
+function renderDuplicateFinder(){const summary=document.getElementById('duplicateSummary');const wrap=document.getElementById('duplicateResults');if(!summary||!wrap)return;const groups=collectDuplicateGroups();const records=groups.reduce((sum,g)=>sum+g.items.length,0);summary.innerHTML=`<div class="summary-card card-blue"><div class="card-label">Duplicate Groups</div><div class="card-value">${groups.length}</div><div class="card-sub">Matching sets found</div></div><div class="summary-card card-red"><div class="card-label">Duplicate Records</div><div class="card-value">${records}</div><div class="card-sub">Records inside duplicate sets</div></div><div class="summary-card card-green"><div class="card-label">Suggested Deletions</div><div class="card-value">${Math.max(0,records-groups.length)}</div><div class="card-sub">If one per group is kept</div></div>`;if(!groups.length){wrap.innerHTML='<div class="empty-state"><div class="icon">✅</div>No duplicate entries found with current rule</div>';return;}wrap.innerHTML=groups.map((g,idx)=>duplicateGroupHtml(g,idx)).join('');}
+function duplicateGroupHtml(group,idx){const rows=group.items.map((item,i)=>{const r=item.record;const isInc=item.type==='income';const date=isInc?(r.date||'—'):(r.payment_date||'—');const billDate=isInc?'—':(r.bill_date||'—');const name=isInc?(r.company||'—'):(r.paid_to||'—');const head=isInc?'Income':(r.account_head||'—');const cash=parseNum(r.cash),bank=parseNum(r.bank),total=cash+bank;const ref=isInc?(r.remarks||''):(r.voucher||'');const desc=isInc?(r.remarks||''):(r.desc||'');return `<tr><td class="mono">${i+1}</td><td>${isInc?'Income':'Expenditure'}</td><td class="mono">${date}</td><td class="mono">${billDate}</td><td>${escHtml(head)}</td><td>${escHtml(name)}</td><td class="amount ${isInc?'pos':'neg'}">${fmtNum(cash)}</td><td class="amount ${isInc?'pos':'neg'}">${fmtNum(bank)}</td><td class="amount ${isInc?'pos':'neg'}">${fmtNum(total)}</td><td>${escHtml(ref)}</td><td style="font-size:12px;color:#666">${escHtml(desc)}</td><td style="white-space:nowrap"><button class="btn btn-xs btn-green" onclick="keepDuplicateRecord('${r.id}')">Keep</button> <button class="btn btn-xs btn-blue" onclick="editDuplicateRecord('${item.type}','${r.id}')">Edit</button> <button class="btn btn-xs btn-red" onclick="deleteDuplicateRecord('${item.type}','${r.id}')">Delete</button></td></tr>`;}).join('');return `<div class="section report-block" style="margin-bottom:16px"><div class="section-header"><div class="section-title"><span>⚠️</span> Group ${idx+1}: ${escHtml(group.label)} <span class="badge" style="background:#fff2d4;color:#7a5a00;margin-left:8px">${group.items.length} entries</span></div><button class="btn btn-sm btn-red" onclick="deleteDuplicateGroupExceptFirst('${group.type}','${group.items.map(x=>x.record.id).join(',')}')">Keep First, Delete Rest</button></div><div class="section-body" style="padding:0"><div class="table-wrap"><table><thead><tr><th>#</th><th>Type</th><th>Date</th><th>Bill Date</th><th>Head</th><th>Name / Payee</th><th>Cash</th><th>Bank</th><th>Total</th><th>Ref/Bill</th><th>Description</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;}
+function keepDuplicateRecord(id){const set=duplicateReviewSet();set.add(id);saveDuplicateReviewSet(set);renderDuplicateFinder();notify('✅ Kept/reviewed record hidden from duplicate list.');}
+function clearDuplicateReviewMarks(){DB.meta=DB.meta||{};DB.meta.duplicateReviewed=[];saveDB();renderDuplicateFinder();notify('🔎 Kept records are visible again.');}
+function editDuplicateRecord(type,id){if(type==='income'){showPage('income');setTimeout(()=>editIncome(id),50);}else{showPage('expenditure');setTimeout(()=>editExp(id),50);}}
+function deleteDuplicateRecord(type,id){if(type==='income')deleteIncome(id);else deleteExp(id);}
+function deleteDuplicateGroupExceptFirst(type,ids){const parts=String(ids||'').split(',').filter(Boolean);if(parts.length<2)return;const remove=parts.slice(1);if(!confirm(`Delete ${remove.length} duplicate record(s) and keep the first one?`))return;if(type==='income')DB.income=DB.income.filter(r=>!remove.includes(r.id));else DB.expenditure=DB.expenditure.filter(r=>!remove.includes(r.id));remove.forEach(removeDuplicateReviewId);saveDB();renderDuplicateFinder();renderDashboard();notify('🗑️ Duplicate records deleted.');}
+
+// ==================== POPULATE DROPDOWNS ====================
+function populateDropdowns(){
+  const sel=document.getElementById('exp_account_head');
+  if(sel){const cur=sel.value;sel.innerHTML='<option value="">-- Select Account Head --</option>'+DB.accountHeads.map(h=>`<option value="${escHtml(h)}" ${cur===h?'selected':''}>${escHtml(h)}</option>`).join('');}
+  const fh=document.getElementById('expFilterHead');
+  if(fh){const cur=fh.value;fh.innerHTML='<option value="">All Heads</option>'+DB.accountHeads.map(h=>`<option value="${escHtml(h)}" ${cur===h?'selected':''}>${escHtml(h)}</option>`).join('');}
+  const dl=document.getElementById('vendorsList');
+  if(dl){const vendors=[...new Set(DB.expenditure.map(r=>r.paid_to).filter(Boolean))].sort();dl.innerHTML=vendors.map(v=>`<option value="${escHtml(v)}">`).join('');}
+  const isl=document.getElementById('incomeSourcesList');
+  if(isl){const sources=[...new Set(DB.income.map(r=>r.company).filter(Boolean))].sort();isl.innerHTML=sources.map(v=>`<option value="${escHtml(v)}">`).join('');}
+}
+
+function populateReportDropdowns(){
+  const ps=document.getElementById('payeeSelect');
+  if(ps){const cur=ps.value;const vendors=[...new Set(DB.expenditure.map(r=>r.paid_to).filter(Boolean))].sort();ps.innerHTML='<option value="">-- All Payees --</option>'+vendors.map(v=>`<option value="${escHtml(v)}" ${cur===v?'selected':''}>${escHtml(v)}</option>`).join('');}
+  const cs=document.getElementById('catSelect');
+  if(cs){const cur=cs.value;cs.innerHTML='<option value="">-- All Account Heads --</option>'+DB.accountHeads.map(h=>`<option value="${escHtml(h)}" ${cur===h?'selected':''}>${escHtml(h)}</option>`).join('');}
+}
+
+// ==================== SUMMARY BAND ====================
+function makeSummaryBand(fields){
+  return`<div style="background:var(--paper2);border:1.5px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;display:flex;gap:20px;flex-wrap:wrap">`+fields.map(f=>`<div><div class="card-label">${f.label}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:${f.color||'var(--ink)'};font-weight:600">${f.value}</div></div>`).join('')+'</div>';
+}
+
+// ==================== REPORT: DAILY ====================
+function renderDailyReport(){
+  const dateEl=document.getElementById('dailyDate');
+  if(!dateEl.value) dateEl.value=today();
+  const date=dateEl.value;
+  const incData=DB.income.filter(r=>r.date===date);
+  const expData=DB.expenditure.filter(r=>r.payment_date===date);
+  let ic=0,ib=0,ec=0,eb=0;
+  incData.forEach(r=>{ic+=parseNum(r.cash);ib+=parseNum(r.bank);});
+  expData.forEach(r=>{ec+=parseNum(r.cash);eb+=parseNum(r.bank);});
+  const nc=ic-ec, nb=ib-eb;
+  const incRows=incData.map(r=>`<tr><td>${escHtml(r.company)}</td><td class="amount pos">${r.cash>0?fmtNum(r.cash):'—'}</td><td class="amount pos">${r.bank>0?fmtNum(r.bank):'—'}</td><td class="amount pos">${fmtNum(parseNum(r.cash)+parseNum(r.bank))}</td><td style="color:#888;font-size:12px">${escHtml(r.remarks||'')}</td></tr>`).join('');
+  const expRows=expData.map(r=>`<tr><td>${escHtml(r.account_head||'')}</td><td>${escHtml(r.paid_to||'')}</td><td class="amount neg">${r.cash>0?fmtNum(r.cash):'—'}</td><td class="amount neg">${r.bank>0?fmtNum(r.bank):'—'}</td><td class="amount neg">${fmtNum(parseNum(r.cash)+parseNum(r.bank))}</td><td style="color:#888;font-size:12px">${escHtml(r.desc||r.voucher||'')}</td></tr>`).join('');
+
+  document.getElementById('dailyReportContent').innerHTML=
+    makeSummaryBand([
+      {label:'Date',value:fmtDate(date)},
+      {label:'Total Received',value:'PKR '+fmtNum(ic+ib),color:'var(--green)'},
+      {label:'Total Spent',value:'PKR '+fmtNum(ec+eb),color:'var(--red)'},
+      {label:'Net Cash',value:'PKR '+fmtNum(nc),color:nc>=0?'var(--green)':'var(--red)'},
+      {label:'Net Bank',value:'PKR '+fmtNum(nb),color:nb>=0?'var(--green)':'var(--red)'}
+    ])+
+    `<div class="charts-grid" style="margin-bottom:18px">
+      <div class="chart-card"><div class="chart-title">📊 Income vs Expense</div><div class="chart-wrap"><canvas id="dailyBarChart"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">💳 Expenses by Account Head</div><div class="chart-wrap"><canvas id="dailyPieChart"></canvas></div></div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">📥 Income</div>
+      ${incData.length===0?'<div class="empty-state" style="padding:20px">No income on this date</div>':`<div class="report-table-wrap"><table><thead><tr><th>Source</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th><th>Remarks</th></tr></thead><tbody>${incRows}</tbody><tfoot><tr class="totals-row"><td style="padding:8px 11px;font-weight:600">TOTAL</td><td class="amount pos">${fmtNum(ic)}</td><td class="amount pos">${fmtNum(ib)}</td><td class="amount pos">${fmtNum(ic+ib)}</td><td></td></tr></tfoot></table></div>`}
+    </div>
+    <div>
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">📤 Expenditure</div>
+      ${expData.length===0?'<div class="empty-state" style="padding:20px">No expenses on this date</div>':`<div class="report-table-wrap"><table><thead><tr><th>Account Head</th><th>Paid To</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th><th>Description</th></tr></thead><tbody>${expRows}</tbody><tfoot><tr class="totals-row"><td colspan="2" style="padding:8px 11px;font-weight:600">TOTAL</td><td class="amount neg">${fmtNum(ec)}</td><td class="amount neg">${fmtNum(eb)}</td><td class="amount neg">${fmtNum(ec+eb)}</td><td></td></tr></tfoot></table></div>`}
+    </div>`;
+
+  setTimeout(()=>{
+    renderInlineChart('dailyBarChart','bar',{
+      labels:['Income (Cash)','Income (Bank)','Expense (Cash)','Expense (Bank)'],
+      datasets:[{data:[ic,ib,ec,eb],backgroundColor:['#2e7d50','#1a4a7a','#cc1a1a','#c9a84c'],borderWidth:1}]
+    },{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:10}}}}});
+    // Category pie
+    const byH={};
+    expData.forEach(r=>{const h=r.account_head||'Other';byH[h]=(byH[h]||0)+parseNum(r.cash)+parseNum(r.bank);});
+    const hKeys=Object.keys(byH);
+    if(hKeys.length>0) renderInlineChart('dailyPieChart','pie',{labels:hKeys,datasets:[{data:hKeys.map(k=>byH[k]),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+  },80);
+}
+
+// ==================== REPORT: MONTHLY ====================
+function renderMonthlyReport(){
+  const el=document.getElementById('monthlyMonth');
+  if(!el.value) el.value=thisMonth();
+  const month=el.value;
+  const incData=DB.income.filter(r=>r.date.slice(0,7)===month);
+  const expData=DB.expenditure.filter(r=>r.payment_date.slice(0,7)===month);
+  let ic=0,ib=0,ec=0,eb=0;
+  incData.forEach(r=>{ic+=parseNum(r.cash);ib+=parseNum(r.bank);});
+  expData.forEach(r=>{ec+=parseNum(r.cash);eb+=parseNum(r.bank);});
+  const byHead={};
+  expData.forEach(r=>{const h=r.account_head||'Uncategorized';if(!byHead[h])byHead[h]={cash:0,bank:0,count:0};byHead[h].cash+=parseNum(r.cash);byHead[h].bank+=parseNum(r.bank);byHead[h].count++;});
+  const headRows=Object.entries(byHead).sort((a,b)=>(b[1].cash+b[1].bank)-(a[1].cash+a[1].bank)).map(([h,d])=>`<tr><td>${escHtml(h)}</td><td class="mono" style="text-align:center">${d.count}</td><td class="amount neg">${fmtNum(d.cash)}</td><td class="amount neg">${fmtNum(d.bank)}</td><td class="amount neg">${fmtNum(d.cash+d.bank)}</td><td class="mono" style="color:#888;text-align:right">${Math.round((((d.cash+d.bank)/(ec+eb||1))*100))}%</td></tr>`).join('');
+
+  // Daily breakdown for bar chart
+  const daysInMonth={};
+  expData.forEach(r=>{const d=r.payment_date;daysInMonth[d]=(daysInMonth[d]||0)+parseNum(r.cash)+parseNum(r.bank);});
+  const dayKeys=Object.keys(daysInMonth).sort();
+
+  const monthLabel = new Date(month+'-01').toLocaleDateString('en-PK',{month:'long',year:'numeric'});
+  document.getElementById('monthlyReportContent').innerHTML=
+    `<div class="monthly-report-month">Reporting Month: ${escHtml(monthLabel)}</div>`+
+    makeSummaryBand([
+      {label:'Income (Cash)',value:'PKR '+fmtNum(ic),color:'var(--green)'},
+      {label:'Income (Bank)',value:'PKR '+fmtNum(ib),color:'var(--blue)'},
+      {label:'Total Income',value:'PKR '+fmtNum(ic+ib),color:'var(--green)'},
+      {label:'Total Expense',value:'PKR '+fmtNum(ec+eb),color:'var(--red)'},
+      {label:'Net Balance',value:'PKR '+fmtNum(ic+ib-ec-eb),color:(ic+ib-ec-eb)>=0?'var(--green)':'var(--red)'}
+    ])+
+    `<div class="charts-grid report-block" style="margin-bottom:18px">
+      <div class="chart-card"><div class="chart-title">💳 Spending by Account Head</div><div class="chart-wrap"><canvas id="mthCatPie"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">📅 Daily Spending This Month</div><div class="chart-wrap"><canvas id="mthDayBar"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">📊 Income vs Expense Overview</div><div class="chart-wrap"><canvas id="mthOverview"></canvas></div></div>
+    </div>
+    <div class="report-block" style="margin-bottom:20px">
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">📊 Expenditure by Account Head</div>
+      ${Object.keys(byHead).length===0?'<div class="empty-state" style="padding:16px">No expenditures this month</div>':`<div class="report-table-wrap"><table><thead><tr><th>Account Head</th><th style="text-align:center">Entries</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th><th style="text-align:right">%</th></tr></thead><tbody>${headRows}<tr class="totals-row"><td style="padding:8px 11px;font-weight:600">TOTAL</td><td class="mono" style="text-align:center">${expData.length}</td><td class="amount neg">${fmtNum(ec)}</td><td class="amount neg">${fmtNum(eb)}</td><td class="amount neg">${fmtNum(ec+eb)}</td><td></td></tr></tbody></table></div>`}
+    </div>
+    <div class="report-block">
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">📋 Detail Expenditure</div>
+      <div class="report-table-wrap monthly-detail-table-wrap">${buildExpTable([...expData].sort((a,b)=>a.payment_date.localeCompare(b.payment_date)),false,{tableClass:'monthly-detail-table detail-report-table',noActions:true})}</div>
+    </div>`;
+
+  setTimeout(()=>{
+    const hKeys=Object.keys(byHead);
+    if(hKeys.length>0) renderInlineChart('mthCatPie','doughnut',{labels:hKeys,datasets:[{data:hKeys.map(k=>byHead[k].cash+byHead[k].bank),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+    if(dayKeys.length>0) renderInlineChart('mthDayBar','bar',{labels:dayKeys.map(d=>fmtDate(d)),datasets:[{label:'Spent',data:dayKeys.map(k=>daysInMonth[k]),backgroundColor:'#cc1a1a99',borderColor:'#cc1a1a',borderWidth:1}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+    renderInlineChart('mthOverview','bar',{labels:['Cash In','Bank In','Cash Out','Bank Out'],datasets:[{data:[ic,ib,ec,eb],backgroundColor:['#2e7d50','#1a4a7a','#cc1a1a','#c9a84c'],borderWidth:1}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+  },80);
+}
+
+// ==================== REPORT: DATE RANGE ====================
+function renderRangeReport(){
+  const from=document.getElementById('rangeFrom').value;
+  const to=document.getElementById('rangeTo').value;
+  if(!from||!to){notify('⚠️ Select both dates.');return;}
+  const incData=DB.income.filter(r=>r.date>=from&&r.date<=to);
+  const expData=DB.expenditure.filter(r=>r.payment_date>=from&&r.payment_date<=to);
+  let ic=0,ib=0,ec=0,eb=0;
+  incData.forEach(r=>{ic+=parseNum(r.cash);ib+=parseNum(r.bank);});
+  expData.forEach(r=>{ec+=parseNum(r.cash);eb+=parseNum(r.bank);});
+  const byHead={};
+  expData.forEach(r=>{const h=r.account_head||'Other';byHead[h]=(byHead[h]||0)+parseNum(r.cash)+parseNum(r.bank);});
+  const hKeys=Object.keys(byHead).sort((a,b)=>byHead[b]-byHead[a]);
+  const headRows=hKeys.map(h=>`<tr><td>${escHtml(h)}</td><td class="amount neg">${fmtNum(byHead[h])}</td><td class="mono" style="color:#888;text-align:right">${Math.round(byHead[h]/(ec+eb||1)*100)}%</td></tr>`).join('');
+
+  document.getElementById('rangeReportContent').innerHTML=
+    makeSummaryBand([
+      {label:'From',value:fmtDate(from)},{label:'To',value:fmtDate(to)},
+      {label:'Total Income',value:'PKR '+fmtNum(ic+ib),color:'var(--green)'},
+      {label:'Total Expense',value:'PKR '+fmtNum(ec+eb),color:'var(--red)'},
+      {label:'Net',value:'PKR '+fmtNum(ic+ib-ec-eb),color:(ic+ib-ec-eb)>=0?'var(--green)':'var(--red)'}
+    ])+
+    `<div class="charts-grid" style="margin-bottom:18px">
+      <div class="chart-card"><div class="chart-title">💳 Spending by Account Head</div><div class="chart-wrap"><canvas id="rangePie"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">📊 Income vs Expense</div><div class="chart-wrap"><canvas id="rangeBar"></canvas></div></div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">🏷️ By Category</div>
+      ${hKeys.length===0?'<div class="empty-state" style="padding:16px">No data</div>':`<div class="report-table-wrap"><table><thead><tr><th>Account Head</th><th>Total (PKR)</th><th style="text-align:right">%</th></tr></thead><tbody>${headRows}</tbody></table></div>`}
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-family:'Libre Baskerville',serif;font-size:14px;margin-bottom:10px">📤 All Expenditures</div>
+      <div class="report-table-wrap">${buildExpTable([...expData].sort((a,b)=>a.payment_date.localeCompare(b.payment_date)),false,{tableClass:'monthly-detail-table detail-report-table',noActions:true})}</div>
+    </div>`;
+
+  setTimeout(()=>{
+    if(hKeys.length>0) renderInlineChart('rangePie','pie',{labels:hKeys,datasets:[{data:hKeys.map(k=>byHead[k]),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+    renderInlineChart('rangeBar','bar',{labels:['Cash In','Bank In','Cash Out','Bank Out'],datasets:[{data:[ic,ib,ec,eb],backgroundColor:['#2e7d50','#1a4a7a','#cc1a1a','#c9a84c'],borderWidth:1}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+  },80);
+}
+
+// ==================== REPORT: BY PAYEE ====================
+function renderPayeeReport(){
+  populateReportDropdowns();
+  const payee=document.getElementById('payeeSelect').value;
+  const month=document.getElementById('payeeMonth').value;
+  let data=[...DB.expenditure];
+  if(payee) data=data.filter(r=>r.paid_to===payee);
+  if(month) data=data.filter(r=>r.payment_date.slice(0,7)===month);
+  data.sort((a,b)=>a.payment_date.localeCompare(b.payment_date));
+  let tc=0,tb=0; data.forEach(r=>{tc+=parseNum(r.cash);tb+=parseNum(r.bank);});
+
+  if(!payee){
+    // Summary all payees
+    const byV={};
+    data.forEach(r=>{const v=r.paid_to||'Unknown';if(!byV[v])byV[v]={cash:0,bank:0,count:0};byV[v].cash+=parseNum(r.cash);byV[v].bank+=parseNum(r.bank);byV[v].count++;});
+    const vKeys=Object.keys(byV).sort((a,b)=>(byV[b].cash+byV[b].bank)-(byV[a].cash+byV[a].bank)).slice(0,15);
+    const rows=Object.entries(byV).sort((a,b)=>(b[1].cash+b[1].bank)-(a[1].cash+a[1].bank)).map(([v,d])=>`<tr><td style="font-weight:500">${escHtml(v)}</td><td class="mono" style="text-align:center">${d.count}</td><td class="amount neg">${fmtNum(d.cash)}</td><td class="amount neg">${fmtNum(d.bank)}</td><td class="amount neg">${fmtNum(d.cash+d.bank)}</td></tr>`).join('');
+    document.getElementById('payeeReportContent').innerHTML=
+      makeSummaryBand([{label:'Payees',value:Object.keys(byV).length},{label:'Total Paid',value:'PKR '+fmtNum(tc+tb),color:'var(--red)'}])+
+      `<div class="chart-card" style="margin-bottom:18px"><div class="chart-title">👤 Top Payees by Spend</div><div class="chart-wrap"><canvas id="payeeSumBar"></canvas></div></div>
+      <div class="report-table-wrap"><table><thead><tr><th>Payee</th><th style="text-align:center">Payments</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="totals-row"><td style="padding:8px 11px;font-weight:600">TOTAL</td><td class="mono" style="text-align:center">${data.length}</td><td class="amount neg">${fmtNum(tc)}</td><td class="amount neg">${fmtNum(tb)}</td><td class="amount neg">${fmtNum(tc+tb)}</td></tr></tfoot></table></div>`;
+    setTimeout(()=>{
+      if(vKeys.length>0) renderInlineChart('payeeSumBar','bar',{labels:vKeys,datasets:[{data:vKeys.map(k=>byV[k].cash+byV[k].bank),backgroundColor:CHART_COLORS,borderWidth:1}]},{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{x:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+    },80);
+  }else{
+    const byH={};
+    data.forEach(r=>{const h=r.account_head||'Other';byH[h]=(byH[h]||0)+parseNum(r.cash)+parseNum(r.bank);});
+    const hKeys=Object.keys(byH);
+    document.getElementById('payeeReportContent').innerHTML=
+      makeSummaryBand([{label:'Payee',value:payee},{label:'Total Cash',value:'PKR '+fmtNum(tc),color:'var(--red)'},{label:'Total Bank',value:'PKR '+fmtNum(tb),color:'var(--red)'},{label:'Grand Total',value:'PKR '+fmtNum(tc+tb),color:'var(--red)'},{label:'Transactions',value:data.length}])+
+      `<div class="charts-grid" style="margin-bottom:18px">
+        <div class="chart-card"><div class="chart-title">💳 Spending by Account Head</div><div class="chart-wrap"><canvas id="payeeCatPie"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">📅 Over Time</div><div class="chart-wrap"><canvas id="payeeTimeLine"></canvas></div></div>
+      </div>
+      <div class="report-table-wrap">${buildExpTable(data,false,{tableClass:'monthly-detail-table detail-report-table',noActions:true})}</div>`;
+    setTimeout(()=>{
+      if(hKeys.length>0) renderInlineChart('payeeCatPie','pie',{labels:hKeys,datasets:[{data:hKeys.map(k=>byH[k]),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+      const byDay={};
+      data.forEach(r=>{const d=r.payment_date;byDay[d]=(byDay[d]||0)+parseNum(r.cash)+parseNum(r.bank);});
+      const dk=Object.keys(byDay).sort();
+      if(dk.length>0) renderInlineChart('payeeTimeLine','line',{labels:dk.map(d=>fmtDate(d)),datasets:[{label:'Amount',data:dk.map(k=>byDay[k]),borderColor:'#cc1a1a',backgroundColor:'#cc1a1a22',tension:0.3,fill:true,pointRadius:3}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+    },80);
+  }
+}
+
+// ==================== REPORT: BY CATEGORY ====================
+function renderCategoryReport(){
+  populateReportDropdowns();
+  const cat=document.getElementById('catSelect').value;
+  const month=document.getElementById('catMonth').value;
+  let data=[...DB.expenditure];
+  if(cat) data=data.filter(r=>r.account_head===cat);
+  if(month) data=data.filter(r=>r.payment_date.slice(0,7)===month);
+  data.sort((a,b)=>a.payment_date.localeCompare(b.payment_date));
+  let tc=0,tb=0; data.forEach(r=>{tc+=parseNum(r.cash);tb+=parseNum(r.bank);});
+
+  if(!cat){
+    const byH={};
+    data.forEach(r=>{const h=r.account_head||'Uncategorized';if(!byH[h])byH[h]={cash:0,bank:0,count:0};byH[h].cash+=parseNum(r.cash);byH[h].bank+=parseNum(r.bank);byH[h].count++;});
+    const hKeys=Object.keys(byH).sort((a,b)=>(byH[b].cash+byH[b].bank)-(byH[a].cash+byH[a].bank));
+    const rows=hKeys.map(h=>`<tr><td>${escHtml(h)}</td><td class="mono" style="text-align:center">${byH[h].count}</td><td class="amount neg">${fmtNum(byH[h].cash)}</td><td class="amount neg">${fmtNum(byH[h].bank)}</td><td class="amount neg">${fmtNum(byH[h].cash+byH[h].bank)}</td><td class="mono" style="text-align:right;color:#888">${(((byH[h].cash+byH[h].bank)/(tc+tb||1))*100).toFixed(1)}%</td></tr>`).join('');
+    document.getElementById('categoryReportContent').innerHTML=
+      makeSummaryBand([{label:'Categories',value:hKeys.length},{label:'Total Spent',value:'PKR '+fmtNum(tc+tb),color:'var(--red)'}])+
+      `<div class="charts-grid" style="margin-bottom:18px">
+        <div class="chart-card"><div class="chart-title">💳 Spending Share by Account Head</div><div class="chart-wrap"><canvas id="catAllPie"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">📊 Category Totals</div><div class="chart-wrap"><canvas id="catAllBar"></canvas></div></div>
+      </div>
+      <div class="report-table-wrap"><table><thead><tr><th>Category</th><th style="text-align:center">Entries</th><th>Cash (PKR)</th><th>Bank (PKR)</th><th>Total (PKR)</th><th style="text-align:right">%</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="totals-row"><td style="padding:8px 11px;font-weight:600">TOTAL</td><td class="mono" style="text-align:center">${data.length}</td><td class="amount neg">${fmtNum(tc)}</td><td class="amount neg">${fmtNum(tb)}</td><td class="amount neg">${fmtNum(tc+tb)}</td><td></td></tr></tfoot></table></div>`;
+    setTimeout(()=>{
+      if(hKeys.length>0){
+        renderInlineChart('catAllPie','doughnut',{labels:hKeys,datasets:[{data:hKeys.map(k=>byH[k].cash+byH[k].bank),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+        renderInlineChart('catAllBar','bar',{labels:hKeys,datasets:[{data:hKeys.map(k=>byH[k].cash+byH[k].bank),backgroundColor:CHART_COLORS,borderWidth:1}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+      }
+    },80);
+  }else{
+    const byV={};
+    data.forEach(r=>{const v=r.paid_to||'Unknown';byV[v]=(byV[v]||0)+parseNum(r.cash)+parseNum(r.bank);});
+    const vKeys=Object.keys(byV).sort((a,b)=>byV[b]-byV[a]);
+    document.getElementById('categoryReportContent').innerHTML=
+      makeSummaryBand([{label:'Category',value:cat},{label:'Total Cash',value:'PKR '+fmtNum(tc),color:'var(--red)'},{label:'Total Bank',value:'PKR '+fmtNum(tb),color:'var(--red)'},{label:'Grand Total',value:'PKR '+fmtNum(tc+tb),color:'var(--red)'},{label:'Entries',value:data.length}])+
+      `<div class="charts-grid" style="margin-bottom:18px">
+        <div class="chart-card"><div class="chart-title">👤 Top Payees in this Account Head</div><div class="chart-wrap"><canvas id="catPayeePie"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">📅 Spending Over Time</div><div class="chart-wrap"><canvas id="catTimeLine"></canvas></div></div>
+      </div>
+      <div class="report-table-wrap">${buildExpTable(data,false,{tableClass:'monthly-detail-table detail-report-table',noActions:true})}</div>`;
+    setTimeout(()=>{
+      if(vKeys.length>0) renderInlineChart('catPayeePie','pie',{labels:vKeys,datasets:[{data:vKeys.map(k=>byV[k]),backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'white'}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10}}},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}}});
+      const byDay={};
+      data.forEach(r=>{const d=r.payment_date;byDay[d]=(byDay[d]||0)+parseNum(r.cash)+parseNum(r.bank);});
+      const dk=Object.keys(byDay).sort();
+      if(dk.length>0) renderInlineChart('catTimeLine','line',{labels:dk.map(d=>fmtDate(d)),datasets:[{label:'Amount',data:dk.map(k=>byDay[k]),borderColor:'#1a1a8c',backgroundColor:'#1a1a8c22',tension:0.3,fill:true,pointRadius:3}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' PKR '+fmtNum(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'PKR '+fmtNum(v),font:{size:9}}}}});
+    },80);
+  }
+}
+
+// ==================== PRINT ====================
+function wait(ms){ return new Promise(resolve=>setTimeout(resolve, ms)); }
+
+async function prepareChartsForPrint(){
+  const wrappers=[...document.querySelectorAll('.report-section.active .chart-wrap')];
+  const prepared=[];
+
+  for(const wrap of wrappers){
+    const canvas=wrap.querySelector('canvas');
+    if(!canvas) continue;
+    const chart=chartInstances[canvas.id];
+    if(chart){
+      try { chart.resize(); chart.update('none'); } catch(e) {}
+    }
+  }
+
+  await wait(250);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+  for(const wrap of wrappers){
+    const canvas=wrap.querySelector('canvas');
+    if(!canvas) continue;
+    let dataUrl='';
+    try {
+      dataUrl=canvas.toDataURL('image/png');
+    } catch(e) {
+      dataUrl='';
+    }
+    if(!dataUrl || dataUrl==='data:,') continue;
+
+    const img=document.createElement('img');
+    img.src=dataUrl;
+    img.alt='Chart image';
+    img.className='print-chart-image';
+    img.style.width='100%';
+    img.style.height='100%';
+    img.style.display='none';
+    img.style.objectFit='contain';
+    wrap.appendChild(img);
+    prepared.push({canvas,img});
+  }
+
+  const showPrintImages=()=>{
+    prepared.forEach(({canvas,img})=>{
+      canvas.style.display='none';
+      img.style.display='block';
+    });
+  };
+  const restoreCharts=()=>{
+    prepared.forEach(({canvas,img})=>{
+      canvas.style.display='block';
+      if(img && img.parentNode) img.parentNode.removeChild(img);
+    });
+  };
+
+  return { showPrintImages, restoreCharts };
+}
+
+async function printReport(type){
+  if(type==='daily') renderDailyReport();
+  else if(type==='monthly') renderMonthlyReport();
+  else if(type==='range') renderRangeReport();
+  else if(type==='payee') renderPayeeReport();
+  else if(type==='category') renderCategoryReport();
+  const names={daily:'Daily Transactions Report',monthly:'Monthly Summary Report',range:'Date Range Report',payee:'Payee Report',category:'Account Head Payment Report'};
+  let meta='';
+  if(type==='daily') meta='Date: '+fmtDate(document.getElementById('dailyDate').value);
+  else if(type==='monthly') meta='Month: '+new Date(document.getElementById('monthlyMonth').value+'-01').toLocaleDateString('en-PK',{month:'long',year:'numeric'});
+  else if(type==='range') meta='From: '+fmtDate(document.getElementById('rangeFrom').value)+' To: '+fmtDate(document.getElementById('rangeTo').value);
+  else if(type==='payee'){const p=document.getElementById('payeeSelect').value;meta=(p?'Payee: '+p:'All Payees')+(document.getElementById('payeeMonth').value?' | Month: '+document.getElementById('payeeMonth').value:'');}
+  else if(type==='category'){const c=document.getElementById('catSelect').value;meta=(c?'Account Head: '+c:'All Account Heads')+(document.getElementById('catMonth').value?' | Month: '+document.getElementById('catMonth').value:'');}
+  document.getElementById('prtReportName').textContent=names[type]||'Report';
+  document.getElementById('prtReportMeta').textContent=meta+' | Generated: '+fmtDateTime();
+
+  await wait(180);
+  const prepared = await prepareChartsForPrint();
+  if(prepared) prepared.showPrintImages();
+
+  const cleanup = () => {
+    if(prepared) prepared.restoreCharts();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup, { once:true });
+
+  try{
+    window.print();
+  } finally {
+    setTimeout(cleanup, 1200);
+  }
+}
+
+// ==================== ACCOUNT HEADS ====================
+function renderAccountHeads(){
+  document.getElementById('accountHeadsList').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:10px">'+DB.accountHeads.map((h,i)=>`<div style="background:var(--paper2);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:8px;font-size:13px">${escHtml(h)}<button onclick="deleteHead(${i})" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;line-height:1;padding:0 2px">✕</button></div>`).join('')+'</div>';
+}
+function addAccountHead(){
+  const inp=document.getElementById('newHeadInput');
+  const val=inp.value.trim();
+  if(!val){notify('⚠️ Enter a head name.');return;}
+  if(DB.accountHeads.includes(val)){notify('⚠️ Already exists.');return;}
+  DB.accountHeads.push(val); saveDB(); inp.value=''; renderAccountHeads(); notify('✅ Account head added!');
+}
+function deleteHead(idx){if(!confirm('Remove this account head?'))return;DB.accountHeads.splice(idx,1);saveDB();renderAccountHeads();notify('🗑️ Head removed.');}
+
+// ==================== MODAL ====================
+function closeModal(){document.getElementById('editModal').classList.remove('open');}
+
+// ==================== BACKUP / RESTORE ====================
+function backupData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`scs-accounts-backup-${today()}.json`; a.click(); notify('💾 Backup downloaded!');
+}
+function openRestoreModal(){document.getElementById('restoreModal').classList.add('open');}
+function normalizeImportedDB(data){
+  if(!data || !Array.isArray(data.income) || !Array.isArray(data.expenditure)) throw new Error('Invalid');
+  return {
+    income: Array.isArray(data.income) ? data.income : [],
+    expenditure: Array.isArray(data.expenditure) ? data.expenditure : [],
+    accountHeads: Array.isArray(data.accountHeads) ? data.accountHeads : [],
+    meta: data.meta || {}
+  };
+}
+function recordSignature(type, rec){
+  if(type==='income'){
+    return ['income',rec.date||'',rec.company||'',parseNum(rec.cash),parseNum(rec.bank),rec.remarks||''].join('|');
+  }
+  return ['expenditure',rec.payment_date||'',rec.bill_date||'',rec.account_head||'',rec.paid_to||'',parseNum(rec.cash),parseNum(rec.bank),rec.voucher||'',rec.desc||''].join('|');
+}
+function mergeUniqueRecords(existing, incoming, type){
+  const seen=new Set();
+  const out=[];
+  existing.forEach(r=>{
+    const key=(r.id?('id:'+r.id):'sig:'+recordSignature(type,r));
+    seen.add(key);
+    out.push(r);
+  });
+  let added=0;
+  incoming.forEach(r=>{
+    const idKey=r && r.id ? ('id:'+r.id) : null;
+    const sigKey='sig:'+recordSignature(type,r||{});
+    if((idKey && seen.has(idKey)) || seen.has(sigKey)) return;
+    if(idKey) seen.add(idKey);
+    seen.add(sigKey);
+    out.push({...r, id:(r&&r.id)||genId(), created:(r&&r.created)||Date.now()});
+    added++;
+  });
+  return {records:out, added};
+}
+function refreshAllViews(){
+  populateDropdowns();
+  renderDashboard();
+  renderAccountHeads();
+  if(document.getElementById('page-duplicates')?.classList.contains('active')) renderDuplicateFinder();
+}
+function restoreData(){
+  const file=document.getElementById('restoreFile').files[0];
+  if(!file){notify('⚠️ Select a file first.');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=normalizeImportedDB(JSON.parse(e.target.result));
+      DB={...DB,...data,accountHeads:data.accountHeads.length?data.accountHeads:DB.accountHeads};
+      saveDB(); document.getElementById('restoreModal').classList.remove('open');
+      refreshAllViews();
+      notify('✅ Data restored!');
+    }catch{notify('❌ Invalid backup file.');}
+  };
+  reader.readAsText(file);
+}
+function syncFromBackupFile(event){
+  const file=event.target.files[0];
+  if(!file){return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const imported=normalizeImportedDB(JSON.parse(e.target.result));
+      const incomeMerged=mergeUniqueRecords(DB.income, imported.income, 'income');
+      const expMerged=mergeUniqueRecords(DB.expenditure, imported.expenditure, 'expenditure');
+      const heads=[...new Set([...(DB.accountHeads||[]), ...(imported.accountHeads||[])].filter(Boolean))].sort();
+      DB.income=incomeMerged.records;
+      DB.expenditure=expMerged.records;
+      DB.accountHeads=heads.length?heads:DB.accountHeads;
+      DB.meta={...(DB.meta||{}), lastSyncFromBackup:new Date().toISOString()};
+      saveDB();
+      refreshAllViews();
+      notify(`🔄 Sync completed! ${incomeMerged.added} income and ${expMerged.added} expenditure records added.`);
+    }catch(err){
+      notify('❌ Invalid sync backup file.');
+    }finally{
+      event.target.value='';
+    }
+  };
+  reader.readAsText(file);
+}
+function clearAll(){DB.income=[];DB.expenditure=[];saveDB();renderDashboard();notify('🗑️ All data cleared.');}
+
+// ==================== EXCEL EXPORT ====================
+function exportExcel(){
+  if(typeof XLSX==='undefined'){notify('⚠️ Excel library not loaded.');return;}
+  const wb=XLSX.utils.book_new();
+  const incRows=[['Date','Company/Source','Cash (PKR)','Bank (PKR)','Total (PKR)','Remarks']];
+  DB.income.forEach(r=>incRows.push([r.date,r.company,parseNum(r.cash),parseNum(r.bank),parseNum(r.cash)+parseNum(r.bank),r.remarks||'']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(incRows),'Income');
+  const expRows=[['Payment Date','Bill Date','Account Head','Paid To','Cash (PKR)','Bank (PKR)','Total (PKR)','Voucher','Description']];
+  DB.expenditure.forEach(r=>expRows.push([r.payment_date,r.bill_date||'',r.account_head||'',r.paid_to||'',parseNum(r.cash),parseNum(r.bank),parseNum(r.cash)+parseNum(r.bank),r.voucher||'',r.desc||'']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(expRows),'Expenditure');
+  const b=calcBalances();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Stitch to Fit — Account Summary','',new Date().toLocaleDateString()],[],['Total Cash Received',b.totalInCash],['Total Bank Received',b.totalInBank],['Total Received',b.totalInCash+b.totalInBank],[],['Total Cash Spent',b.totalOutCash],['Total Bank Spent',b.totalOutBank],['Total Spent',b.totalOutCash+b.totalOutBank],[],['Balance Cash',b.balanceCash],['Balance Bank',b.balanceBank],['Net Balance',b.totalBalance]]),'Summary');
+  XLSX.writeFile(wb,`SCS-Accounts-${today()}.xlsx`); notify('📊 Excel exported!');
+}
+
+function exportReportExcel(type){
+  if(typeof XLSX==='undefined'){notify('⚠️ Excel library not loaded.');return;}
+  const wb=XLSX.utils.book_new();
+  let rows,sheetName;
+  const expHeader=['Payment Date','Bill Date','Account Head','Paid To','Cash (PKR)','Bank (PKR)','Total (PKR)','Voucher','Description'];
+  function expRow(r){return[r.payment_date,r.bill_date||'',r.account_head||'',r.paid_to||'',parseNum(r.cash),parseNum(r.bank),parseNum(r.cash)+parseNum(r.bank),r.voucher||'',r.desc||''];}
+  if(type==='daily'){
+    const date=document.getElementById('dailyDate').value;
+    rows=[expHeader,...DB.expenditure.filter(r=>r.payment_date===date).map(expRow)];
+    sheetName=`Daily-${date}`;
+  }else if(type==='monthly'){
+    const month=document.getElementById('monthlyMonth').value;
+    rows=[expHeader,...DB.expenditure.filter(r=>r.payment_date.slice(0,7)===month).map(expRow)];
+    sheetName=`Monthly-${month}`;
+  }else if(type==='range'){
+    const from=document.getElementById('rangeFrom').value,to=document.getElementById('rangeTo').value;
+    rows=[expHeader,...DB.expenditure.filter(r=>r.payment_date>=from&&r.payment_date<=to).map(expRow)];
+    sheetName=`Range-${from}-${to}`;
+  }else if(type==='payee'){
+    const payee=document.getElementById('payeeSelect').value;
+    const month=document.getElementById('payeeMonth').value;
+    let data=DB.expenditure;
+    if(payee) data=data.filter(r=>r.paid_to===payee);
+    if(month) data=data.filter(r=>r.payment_date.slice(0,7)===month);
+    rows=[expHeader,...data.map(expRow)];
+    sheetName=payee?`Payee-${payee.slice(0,18)}`:'All-Payees';
+  }else{
+    const cat=document.getElementById('catSelect').value;
+    const month=document.getElementById('catMonth').value;
+    let data=DB.expenditure;
+    if(cat) data=data.filter(r=>r.account_head===cat);
+    if(month) data=data.filter(r=>r.payment_date.slice(0,7)===month);
+    rows=[expHeader,...data.map(expRow)];
+    sheetName=cat?`AccountHead-${cat.slice(0,18)}`:'All-Account-Heads';
+  }
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),sheetName);
+  XLSX.writeFile(wb,`SCS-${sheetName}-${today()}.xlsx`); notify('📊 Report exported!');
+}
+
+// ==================== INIT ====================
+function init(){
+  loadDB(); setIncDefaults(); setExpDefaults(); populateDropdowns(); renderDashboard();
+  document.getElementById('dailyDate').value=today();
+  document.getElementById('monthlyMonth').value=thisMonth();
+  const rTo=document.getElementById('rangeTo'); const rFrom=document.getElementById('rangeFrom');
+  if(rTo) rTo.value=today();
+  if(rFrom){const d=new Date();d.setDate(d.getDate()-30);rFrom.value=d.toISOString().slice(0,10);}
+}
+init();
+</script>
+
+<script>
+(function(){
+  function setPrintMode(){
+    try{
+      document.body.classList.remove('monthly-landscape','range-landscape');
+      const active = document.querySelector('.report-section.active');
+      const activeId = active ? (active.id || '').toLowerCase() : '';
+      const title = (active ? active.innerText : document.body.innerText).toLowerCase();
+      const isMonthly = activeId.includes('monthly') || title.includes('monthly');
+      const isRange = activeId.includes('range') || title.includes('date range');
+      const styleId='monthlyPrintStyle';
+      let st=document.getElementById(styleId);
+      if(!st){
+        st=document.createElement('style');
+        st.id=styleId;
+        document.head.appendChild(st);
+      }
+      if(isMonthly || isRange){
+        document.body.classList.add(isMonthly ? 'monthly-landscape' : 'range-landscape');
+        st.textContent='@media print{@page{size:A4 landscape;margin:12mm;} @page :first{size:A4 landscape;margin:12mm;}}';
+      } else {
+        st.textContent='@media print{@page{size:A4 portrait;margin:15mm;} @page :first{size:A4 portrait;margin:15mm;}}';
+      }
+    }catch(e){}
+  }
+  window.addEventListener('beforeprint', setPrintMode);
+})();
+</script>
+
+<!-- ===== Service worker registration (added for web deployment) ===== -->
+<script>
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol === 'file:') return;   // only works over http(s)
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      reg.addEventListener('updatefound', function(){
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            var bar = document.createElement('div');
+            bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;background:#1a1a2e;color:#f5f0e8;padding:10px 16px;border-radius:8px;font:13px/1.4 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3);cursor:pointer';
+            bar.textContent = 'New version available — tap to refresh';
+            bar.onclick = function(){ nw.postMessage({type:'SKIP_WAITING'}); location.reload(); };
+            document.body.appendChild(bar);
+            setTimeout(function(){ bar.remove(); }, 20000);
+          }
+        });
+      });
+    }).catch(function(e){ console.warn('SW registration failed', e); });
+  });
+})();
+</script>
+<!-- ================================================================= -->
+
+</body>
+</html>
